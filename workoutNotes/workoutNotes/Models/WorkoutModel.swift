@@ -12,7 +12,7 @@ final class WorkoutModel {
     var startWorkoutDate: Date? = nil
     var endWorkoutDate: Date? = nil
 
-    @Relationship(deleteRule: .cascade) var exercises: [ExerciseModel]
+    @Relationship(deleteRule: .cascade) var exercises: [WorkoutExerciseModel]
 
     init(
         workoutTitle: String,

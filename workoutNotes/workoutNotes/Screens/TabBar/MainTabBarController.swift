@@ -7,7 +7,11 @@ import SwiftData
 
 class MainTabBarController: UITabBarController {
 
+    // MARK: - Properties
+
     private let modelContext: ModelContext
+
+    // MARK: - Init
 
     init(
         modelContext: ModelContext
@@ -26,6 +30,8 @@ class MainTabBarController: UITabBarController {
         setupTabs()
     }
 
+    // MARK: - Setups
+
     private func setupTabs() {
         let workoutController = UINavigationController(
             rootViewController: WorkoutController(
@@ -35,7 +41,10 @@ class MainTabBarController: UITabBarController {
         workoutController.tabBarItem.image = Constants.workoutControllerImage
         workoutController.tabBarItem.title = "Workouts"
 
-        let exercisesController = UINavigationController(rootViewController: ExercisesController())
+        let exercisesController = UINavigationController(
+            rootViewController: ExercisesController(
+                modelContext: modelContext
+            ))
         exercisesController.tabBarItem.image = Constants.exercisesControllerImage
         exercisesController.tabBarItem.title = "Exercises"
 
@@ -43,8 +52,9 @@ class MainTabBarController: UITabBarController {
     }
 }
 
-private extension MainTabBarController {
+    // MARK: - Constants
 
+private extension MainTabBarController {
     private struct Constants {
         static let workoutControllerImage = UIImage(systemName: "figure.highintensity.intervaltraining")
         static let exercisesControllerImage = UIImage(systemName: "dumbbell")
