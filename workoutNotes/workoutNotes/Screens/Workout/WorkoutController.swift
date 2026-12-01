@@ -9,7 +9,7 @@ class WorkoutController: UIViewController {
 
     // MARK: - Subviews
 
-    let rightAddWorkoutButton: UIButton = {
+    let addWorkoutButton: UIButton = {
         let button = UIButton()
 
         let imageConfig = UIImage.SymbolConfiguration(pointSize: 24, weight: .bold)
@@ -17,9 +17,6 @@ class WorkoutController: UIViewController {
 
         button.setImage(image, for: .normal)
         button.tintColor = .white
-
-        button.layer.cornerRadius = 32
-        button.clipsToBounds = true
 
         return button
     }()
@@ -96,12 +93,12 @@ class WorkoutController: UIViewController {
     private func setupTitle() {
         title = "Workouts"
 
-        rightAddWorkoutButton.addTarget(
+        addWorkoutButton.addTarget(
             self,
             action: #selector(didTapAddWorkoutButton),
             for: .touchUpInside
         )
-        navigationItem.rightBarButtonItem = UIBarButtonItem(customView: rightAddWorkoutButton)
+        navigationItem.rightBarButtonItem = UIBarButtonItem(customView: addWorkoutButton)
     }
 
     private func setupCollectionView() {

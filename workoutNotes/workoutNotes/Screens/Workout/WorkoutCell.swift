@@ -3,7 +3,7 @@
 //
 import UIKit
 
-final class WorkoutCell: UICollectionViewCell { // надо будет переименовать в WorkoutCell
+final class WorkoutCell: UICollectionViewCell {
 
     static let reuseIdentifier = "WorkoutCell"
 

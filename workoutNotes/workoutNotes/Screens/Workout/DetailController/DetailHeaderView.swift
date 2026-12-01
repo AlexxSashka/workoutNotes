@@ -15,6 +15,7 @@ final class DetailHeaderView: UIView {
 
         return imageView
     }()
+    
     private let dateLabel: UILabel = {
         let label = UILabel()
         label.textColor = .white
@@ -29,6 +30,7 @@ final class DetailHeaderView: UIView {
 
         return imageView
     }()
+
     private let timeLabel: UILabel = {
         let label = UILabel()
         label.textColor = .white
@@ -38,6 +40,8 @@ final class DetailHeaderView: UIView {
 
     private let exerciseIcon = UIImageView()
     private let exerciseLabel = UILabel()
+
+    // MARK: - Init
 
     override init(frame: CGRect) {
         super.init(frame: frame)

@@ -9,7 +9,7 @@ import SwiftData
 class AppDelegate: UIResponder, UIApplicationDelegate {
 
     let modelContainer: ModelContainer = {
-        let schema = Schema([WorkoutModel.self, ExerciseModel.self, ApproachModel.self])
+        let schema = Schema([WorkoutModel.self, WorkoutExerciseModel.self, ApproachModel.self, ExerciseModel.self])
         let config = ModelConfiguration(schema: schema)
 
         do {

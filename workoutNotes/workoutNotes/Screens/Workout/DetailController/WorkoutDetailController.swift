@@ -12,7 +12,7 @@ final class WorkoutDetailController : UIViewController {
     private let editRightButton: UIButton = {
         let button = UIButton()
 
-        let imageConfig = UIImage.SymbolConfiguration(pointSize: 24, weight: .bold)
+        let imageConfig = UIImage.SymbolConfiguration(pointSize: 20, weight: .bold)
         let image = UIImage(systemName: "pencil",withConfiguration: imageConfig)
         button.setImage(image, for: .normal)
         button.tintColor = .white
@@ -55,7 +55,7 @@ final class WorkoutDetailController : UIViewController {
         return button
     }()
 
-    // MARK: - Model
+    // MARK: - Properties
 
     let workout: WorkoutModel
     let modelContext: ModelContext

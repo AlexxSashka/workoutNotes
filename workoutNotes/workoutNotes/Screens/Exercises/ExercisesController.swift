@@ -3,6 +3,7 @@
 //
 
 import UIKit
+import SwiftData
 
 class ExercisesController: UIViewController {
 
@@ -17,34 +18,47 @@ class ExercisesController: UIViewController {
         button.setImage(image, for: .normal)
         button.tintColor = .white
 
-        button.layer.cornerRadius = 32
-        button.clipsToBounds = true
-
         return button
     }()
 
-    let startButton: UIButton = { // переназвать
-        let button = UIButton()
+    // MARK: - Properties
 
+    let modelContext: ModelContext
 
-        return button
-    }()
+    // MARK: - Init
+
+    init(
+        modelContext: ModelContext
+    ) {
+        self.modelContext = modelContext
+        super.init(nibName: nil, bundle: nil)
+    }
+    
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    // MARK: - Actions
 
     @objc
     private func didTapAddExercise() {
-        
+        let addExerciseFormController = AddExercisesFormController(modelContext: modelContext)
+
+        navigationController?.pushViewController(addExerciseFormController, animated: true)
     }
 
     override func viewDidLoad() {
         super.viewDidLoad()
 
-        title = "Exercises"
-
-        setup()
+        setupController()
         setupAddExerciseButton()
     }
 
-    private func setup() {
+    // MARK: - Setups
+
+    private func setupController() {
+
+        title = "Exercises"
         view.backgroundColor = .secondarySystemBackground
     }
 
@@ -57,6 +71,8 @@ class ExercisesController: UIViewController {
         )
         navigationItem.rightBarButtonItem = UIBarButtonItem(customView: addExerciseButton)
     }
+
+    // MARK: - Layout
 
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
