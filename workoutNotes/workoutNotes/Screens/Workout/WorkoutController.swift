@@ -9,6 +9,16 @@ class WorkoutController: UIViewController {
 
     // MARK: - Subviews
 
+    let titleView: UILabel = {
+        let label = UILabel()
+
+        label.font = Constants.titleFont
+        label.textColor = Constants.titleColor
+        label.text = "Workouts"
+
+        return label
+    }()
+
     let addWorkoutButton: UIButton = {
         let button = UIButton()
 
@@ -58,7 +68,7 @@ class WorkoutController: UIViewController {
         super.viewDidLoad()
 
         view.backgroundColor = .secondarySystemBackground
-        setupTitle()
+        setupNavigationBar()
         setupCollectionView()
         setupPlaceholder()
     }
@@ -90,8 +100,9 @@ class WorkoutController: UIViewController {
         )
     }
 
-    private func setupTitle() {
-        title = "Workouts"
+    private func setupNavigationBar() {
+        navigationItem.titleView = titleView
+        navigationController?.hidesBarsOnSwipe = true
 
         addWorkoutButton.addTarget(
             self,
@@ -327,6 +338,19 @@ private extension WorkoutController {
 
 private extension WorkoutController {
     private struct Constants {
+        static let titleColor: UIColor = UIColor(
+            red: 250 / 255,
+            green: 249 / 255,
+            blue: 246 / 255,
+            alpha: 1.0
+        )
+        static let titleFont: UIFont = UIFont(
+            descriptor: UIFont.systemFont(ofSize: 34, weight: .bold)
+                .fontDescriptor.withDesign(.rounded)
+                ?? UIFont.systemFont(ofSize: 34, weight: .bold).fontDescriptor,
+            size: 34
+        )
+
         static let cellHorizontalPadding: CGFloat = 20
         static let itemHeight: CGFloat = 40
     }
