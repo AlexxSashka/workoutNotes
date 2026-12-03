@@ -9,16 +9,6 @@ class WorkoutController: UIViewController {
 
     // MARK: - Subviews
 
-    let titleView: UILabel = {
-        let label = UILabel()
-
-        label.font = Constants.titleFont
-        label.textColor = Constants.titleColor
-        label.text = "Workouts"
-
-        return label
-    }()
-
     let addWorkoutButton: UIButton = {
         let button = UIButton()
 
@@ -76,6 +66,7 @@ class WorkoutController: UIViewController {
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
 
+        setupNavBarTitle()
         loadWorkouts()
     }
 
@@ -100,9 +91,19 @@ class WorkoutController: UIViewController {
         )
     }
 
-    private func setupNavigationBar() {
-        navigationItem.titleView = titleView
+    // MARK: - Setups
+
+    private func setupNavBarTitle() {
         navigationController?.hidesBarsOnSwipe = true
+
+        navigationController?.navigationBar.titleTextAttributes = [
+            .font: Constants.navBarTitleFont,
+            .foregroundColor: Constants.navBarTitleColor
+        ]
+    }
+
+    private func setupNavigationBar() {
+        title = Constants.navBarTitle
 
         addWorkoutButton.addTarget(
             self,
@@ -127,18 +128,18 @@ class WorkoutController: UIViewController {
     @objc
     private func didTapAddWorkoutButton() {
         let alertController = UIAlertController(
-            title: "Добавить тренировку",
+            title: L10n.Workout.alertAddTitle,
             message: nil,
             preferredStyle: .alert
         )
 
         alertController.addTextField { textField in
-            textField.placeholder = "Название тренировки"
+            textField.placeholder = L10n.Workout.alertPlaceholder
             textField.autocapitalizationType = .sentences
         }
 
         let addAction = UIAlertAction(
-            title: "Добавить",
+            title: L10n.Workout.alertAddButton,
             style: .default
         ) { [weak self] _ in
 
@@ -161,11 +162,10 @@ class WorkoutController: UIViewController {
                 try modelContext.save()
                 loadWorkouts()
             } catch {
-                print("Ошибка добавления \(error)")
-                // надо сделать нормальный алерт
+                print("Error of adding: \(error)")
             }
         }
-        let cancelAction = UIAlertAction(title: "Отмена", style: .cancel)
+        let cancelAction = UIAlertAction(title: L10n.Workout.alertCancelButton, style: .cancel)
 
         alertController.addAction(addAction)
         alertController.addAction(cancelAction)
@@ -238,7 +238,7 @@ extension WorkoutController: UICollectionViewDelegateFlowLayout {
         ) { [weak self] _ in
 
             let editAction = UIAction(
-                title: "Редактировать",
+                title: L10n.Workout.contextMenuEditButton,
                 image: UIImage(systemName: "pencil")
             ) { [weak self] _ in
 
@@ -246,19 +246,19 @@ extension WorkoutController: UICollectionViewDelegateFlowLayout {
                 let oldTitle = workout?.workoutTitle
 
                 let alertController = UIAlertController(
-                    title: "Редактирование",
+                    title: L10n.Workout.alertEditTitle,
                     message: nil,
                     preferredStyle: .alert
                 )
 
                 alertController.addTextField { textField in
-                    textField.placeholder = "Название тренировки"
+                    textField.placeholder = L10n.Workout.alertPlaceholder
                     textField.autocapitalizationType = .sentences
                     textField.text = oldTitle
                 }
 
                 let saveAction = UIAlertAction(
-                    title: "Сохранить",
+                    title: L10n.Workout.alertSaveButton,
                     style: .default
                 ) { [weak self] _ in
 
@@ -277,11 +277,11 @@ extension WorkoutController: UICollectionViewDelegateFlowLayout {
                         try self.modelContext.save()
                         self.collectionView.reloadItems(at: [indexPath])
                     } catch {
-                        print("Не получилось изменить название: \(error)")
+                        print("Can't change the name: \(error)")
                     }
                 }
 
-                let cancelAction = UIAlertAction(title: "Отмена", style: .cancel)
+                let cancelAction = UIAlertAction(title: L10n.Workout.alertCancelButton, style: .cancel)
 
                 alertController.addAction(saveAction)
                 alertController.addAction(cancelAction)
@@ -290,7 +290,7 @@ extension WorkoutController: UICollectionViewDelegateFlowLayout {
             }
 
             let deleteAction = UIAction(
-                title: "Удалить",
+                title: L10n.Workout.contextMenuDeleteButton,
                 image: UIImage(systemName: "trash.fill"),
                 attributes: .destructive
             ) { [weak self] _ in
@@ -331,20 +331,21 @@ private extension WorkoutController {
 
             placeholderView.isHidden = !workouts.isEmpty
         } catch {
-            print("Ошибка удаления \(error)")
+            print("Delete error: \(error)")
         }
     }
 }
 
 private extension WorkoutController {
     private struct Constants {
-        static let titleColor: UIColor = UIColor(
+        static let navBarTitle: String = "Workouts"
+        static let navBarTitleColor: UIColor = UIColor(
             red: 250 / 255,
             green: 249 / 255,
             blue: 246 / 255,
             alpha: 1.0
         )
-        static let titleFont: UIFont = UIFont(
+        static let navBarTitleFont: UIFont = UIFont(
             descriptor: UIFont.systemFont(ofSize: 34, weight: .bold)
                 .fontDescriptor.withDesign(.rounded)
                 ?? UIFont.systemFont(ofSize: 34, weight: .bold).fontDescriptor,

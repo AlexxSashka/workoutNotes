@@ -1,0 +1,10 @@
+/* Workout Controller */
+"workout_alert_add_workout" = "Add workout";
+"workout_alert_edit_workout" = "Edit workout";
+"workout_alert_placeholder" = "Name of workout";
+"workout_alert_button_add" = "Add";
+"workout_alert_button_cancel" = "Cancel";
+"workout_alert_button_save" = "Save";
+
+"workout_contextMenu_button_edit" = "Edit";
+"workout_contextMenu_button_delete" = "Delete";

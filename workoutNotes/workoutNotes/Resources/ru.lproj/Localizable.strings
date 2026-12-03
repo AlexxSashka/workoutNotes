@@ -1,0 +1,10 @@
+/* Workout Controller */
+"workout_alert_add_workout" = "Добавить тренировку";
+"workout_alert_edit_workout" = "Редактирование тренировки";
+"workout_alert_placeholder" = "Название тренировки";
+"workout_alert_button_add" = "Добавить";
+"workout_alert_button_cancel" = "Отмена";
+"workout_alert_button_save" = "Сохранить";
+
+"workout_contextMenu_button_edit" = "Редактировать";
+"workout_contextMenu_button_delete" = "Удалить";

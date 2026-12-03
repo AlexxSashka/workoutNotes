@@ -83,7 +83,18 @@ final class WorkoutDetailController : UIViewController {
         setup()
     }
 
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+
+        setupNavBarTitle()
+    }
+
     // MAKR: - Setups
+
+    private func setupNavBarTitle() {
+        navigationController?.setNavigationBarHidden(false, animated: true)
+        navigationController?.hidesBarsOnSwipe = false
+    }
 
     private func setup() {
         titleLabel.text = workout.workoutTitle
