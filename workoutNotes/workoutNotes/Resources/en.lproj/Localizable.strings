@@ -1,0 +1,32 @@
+// MARK: - Workout Controller
+/*PlaceHolder*/
+"workout_placeholder_label_create_first_workout" = "Create your first workout";
+
+/*AlertController*/
+"workout_alert_add_workout" = "Add workout";
+"workout_alert_edit_workout" = "Edit workout";
+"workout_alert_placeholder" = "Name of workout";
+"workout_alert_button_add" = "Add";
+"workout_alert_button_cancel" = "Cancel";
+"workout_alert_button_save" = "Save";
+
+/*ContextMenu*/
+"workout_contextMenu_button_edit" = "Edit";
+"workout_contextMenu_button_delete" = "Delete";
+
+// MARK: - Exercise Controller
+
+"exercise_formController_titleField_placeholder_input_workout_name" = "Enter name of exercise";
+"exercise_formController_button_addPhoto" = "Add photo";
+"exercise_formController_navBarTitle_createExercise" = "Create exercise";
+
+// MARK: - Muscle
+
+"muscle_chest" = "Chest";
+"muscle_back" = "Back";
+"muscle_shoulders" = "Shoulders";
+"muscle_biceps" = "Biceps";
+"muscle_triceps" = "Triceps";
+"muscle_forearms" = "Forearms";
+"muscle_abs" = "Abs";
+"muscle_legs" = "Legs";

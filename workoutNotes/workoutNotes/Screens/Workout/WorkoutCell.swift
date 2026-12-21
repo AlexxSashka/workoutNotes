@@ -210,9 +210,9 @@ private extension WorkoutCell {
 
     private struct Constants {
         static let cellColor: UIColor = UIColor(
-            red: 0xC4 / 255,
-            green: 0x7C / 255,
-            blue: 0x14 / 255,
+            red: 0 / 255,
+            green: 131 / 255,
+            blue: 110 / 255,
             alpha: 1.0
         )
     }

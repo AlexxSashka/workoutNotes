@@ -24,7 +24,7 @@ final class AddExercisesFormController: UIViewController {
 
     private let titleField: UITextField = {
         let field = UITextField()
-        field.placeholder = "Введите название упражнения"
+        field.placeholder = L10n.Exercise.FormController.enterExerciseName
         field.borderStyle = .roundedRect
         field.autocapitalizationType = .sentences
 
@@ -55,7 +55,7 @@ final class AddExercisesFormController: UIViewController {
 
     let addPhotoButton: UIButton = {
         var config = UIButton.Configuration.filled()
-        config.title = "Добавить фото"
+        config.title = L10n.Exercise.FormController.addPhoto
         config.image = UIImage(systemName: "photo")
         config.imagePadding = 6
         config.baseBackgroundColor = .systemGray3
@@ -97,7 +97,7 @@ final class AddExercisesFormController: UIViewController {
     // Setups
 
     private func setupNavigationBar() {
-        navigationItem.title = "Создать упражнение"
+        navigationItem.title = L10n.Exercise.FormController.createExercise
 
         saveButton.addTarget(self, action: #selector(didTapSaveButton), for: .touchUpInside)
         navigationItem.rightBarButtonItem = UIBarButtonItem(customView: saveButton)

@@ -43,14 +43,14 @@ enum Muscle: String, CaseIterable, Codable {
 
     var title: String {
         switch self {
-        case .chest: return "Грудь"
-        case .back: return "Спина"
-        case .shoulders: return "Плечи"
-        case .biceps: return "Бицепс"
-        case .triceps: return "Трицепс"
-        case .forearms: return "Предплечья"
-        case .abs: return "Пресс"
-        case .legs: return "Ноги"
+        case .chest: return L10n.Muscle.chest
+        case .back: return L10n.Muscle.back
+        case .shoulders: return L10n.Muscle.shoulders
+        case .biceps: return L10n.Muscle.biceps
+        case .triceps: return L10n.Muscle.triceps
+        case .forearms: return L10n.Muscle.forearms
+        case .abs: return L10n.Muscle.abs
+        case .legs: return L10n.Muscle.legs
         }
     }
 }
