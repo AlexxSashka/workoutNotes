@@ -128,18 +128,18 @@ class WorkoutController: UIViewController {
     @objc
     private func didTapAddWorkoutButton() {
         let alertController = UIAlertController(
-            title: L10n.Workout.alertAddTitle,
+            title: L10n.Workout.Alert.addWorkout,
             message: nil,
             preferredStyle: .alert
         )
 
         alertController.addTextField { textField in
-            textField.placeholder = L10n.Workout.alertPlaceholder
+            textField.placeholder = L10n.Workout.Alert.nameOfWorkout
             textField.autocapitalizationType = .sentences
         }
 
         let addAction = UIAlertAction(
-            title: L10n.Workout.alertAddButton,
+            title: L10n.Workout.Alert.add,
             style: .default
         ) { [weak self] _ in
 
@@ -165,7 +165,7 @@ class WorkoutController: UIViewController {
                 print("Error of adding: \(error)")
             }
         }
-        let cancelAction = UIAlertAction(title: L10n.Workout.alertCancelButton, style: .cancel)
+        let cancelAction = UIAlertAction(title: L10n.Workout.Alert.cancel, style: .cancel)
 
         alertController.addAction(addAction)
         alertController.addAction(cancelAction)
@@ -238,7 +238,7 @@ extension WorkoutController: UICollectionViewDelegateFlowLayout {
         ) { [weak self] _ in
 
             let editAction = UIAction(
-                title: L10n.Workout.contextMenuEditButton,
+                title: L10n.Workout.ContextMenu.edit,
                 image: UIImage(systemName: "pencil")
             ) { [weak self] _ in
 
@@ -246,19 +246,19 @@ extension WorkoutController: UICollectionViewDelegateFlowLayout {
                 let oldTitle = workout?.workoutTitle
 
                 let alertController = UIAlertController(
-                    title: L10n.Workout.alertEditTitle,
+                    title: L10n.Workout.Alert.editWorkout,
                     message: nil,
                     preferredStyle: .alert
                 )
 
                 alertController.addTextField { textField in
-                    textField.placeholder = L10n.Workout.alertPlaceholder
+                    textField.placeholder = L10n.Workout.Alert.nameOfWorkout
                     textField.autocapitalizationType = .sentences
                     textField.text = oldTitle
                 }
 
                 let saveAction = UIAlertAction(
-                    title: L10n.Workout.alertSaveButton,
+                    title: L10n.Workout.Alert.save,
                     style: .default
                 ) { [weak self] _ in
 
@@ -281,7 +281,7 @@ extension WorkoutController: UICollectionViewDelegateFlowLayout {
                     }
                 }
 
-                let cancelAction = UIAlertAction(title: L10n.Workout.alertCancelButton, style: .cancel)
+                let cancelAction = UIAlertAction(title: L10n.Workout.Alert.cancel, style: .cancel)
 
                 alertController.addAction(saveAction)
                 alertController.addAction(cancelAction)
@@ -290,7 +290,7 @@ extension WorkoutController: UICollectionViewDelegateFlowLayout {
             }
 
             let deleteAction = UIAction(
-                title: L10n.Workout.contextMenuDeleteButton,
+                title: L10n.Workout.ContextMenu.delete,
                 image: UIImage(systemName: "trash.fill"),
                 attributes: .destructive
             ) { [weak self] _ in

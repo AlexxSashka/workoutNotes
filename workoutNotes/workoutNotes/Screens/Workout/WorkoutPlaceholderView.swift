@@ -23,7 +23,7 @@ final class WorkoutPlaceholderView: UIView {
     let titleLabel: UILabel = {
         let label = UILabel()
 
-        label.text = "Создай свою первую тренировку"
+        label.text = L10n.Workout.PlaceHolder.createFirstWorkout
         label.textColor = .white
         label.font = .systemFont(ofSize: 18, weight: .semibold)
         label.numberOfLines = 0

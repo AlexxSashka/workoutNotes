@@ -1,4 +1,8 @@
-/* Workout Controller */
+// MARK: - Workout Controller
+/*PlaceHolder*/
+"workout_placeholder_label_create_first_workout" = "Создай свою первую тренировку";
+
+/*AlertController*/
 "workout_alert_add_workout" = "Добавить тренировку";
 "workout_alert_edit_workout" = "Редактирование тренировки";
 "workout_alert_placeholder" = "Название тренировки";
@@ -6,5 +10,23 @@
 "workout_alert_button_cancel" = "Отмена";
 "workout_alert_button_save" = "Сохранить";
 
+/*ContextMenu*/
 "workout_contextMenu_button_edit" = "Редактировать";
 "workout_contextMenu_button_delete" = "Удалить";
+
+// MARK: - Exercise Controller
+
+"exercise_formController_titleField_placeholder_input_workout_name" = "Введите название упражнения";
+"exercise_formController_button_addPhoto" = "Добавить фото";
+"exercise_formController_navBarTitle_createExercise" = "Создать упражнение";
+
+// MARK: - Muscle
+
+"muscle_chest" = "Грудь";
+"muscle_back" = "Спина";
+"muscle_shoulders" = "Плечи";
+"muscle_biceps" = "Бицепс";
+"muscle_triceps" = "Трицепс";
+"muscle_forearms" = "Предплечья";
+"muscle_abs" = "Пресс";
+"muscle_legs" = "Ноги";
