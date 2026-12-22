@@ -14,6 +14,15 @@
 "workout_contextMenu_button_edit" = "Edit";
 "workout_contextMenu_button_delete" = "Delete";
 
+// MARK: - Workout Detail Controller
+
+"alert_controller_edit_title" = "Edit";
+"alert_controller_placeholder_workout_name" = "Workout name";
+"alert_controller_save_action" = "Save";
+"alert_controller_cancel_action" = "Cancel";
+"progress_button_start_workout" = "Start";
+"progress_button_finish_workout" = "Finish";
+
 // MARK: - Exercise Controller
 
 "exercise_formController_titleField_placeholder_input_workout_name" = "Enter name of exercise";

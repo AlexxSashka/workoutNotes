@@ -14,6 +14,15 @@
 "workout_contextMenu_button_edit" = "Редактировать";
 "workout_contextMenu_button_delete" = "Удалить";
 
+// MARK: - Workout Detail Controller
+
+"alert_controller_edit_title" = "Редактировать";
+"alert_controller_placeholder_workout_name" = "Название тренировки";
+"alert_controller_save_action" = "Сохранить";
+"alert_controller_cancel_action" = "Отменить";
+"progress_button_start_workout" = "Начать";
+"progress_button_finish_workout" = "Закончить";
+
 // MARK: - Exercise Controller
 
 "exercise_formController_titleField_placeholder_input_workout_name" = "Введите название упражнения";

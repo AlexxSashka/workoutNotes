@@ -119,6 +119,13 @@ final class DetailHeaderView: UIView {
             size: timeLabelSize
         )
     }
+
+    override func sizeThatFits(_ size: CGSize) -> CGSize {
+        return CGSize(
+            width: size.width,
+            height: 24
+        ) // поменять
+    }
 }
 
 private extension Date {
