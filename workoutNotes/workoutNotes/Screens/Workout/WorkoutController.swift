@@ -42,6 +42,7 @@ class WorkoutController: UIViewController {
 
     private let modelContext: ModelContext
     private var workouts: [WorkoutModel] = []
+    private let sizingCell = WorkoutCell()
 
     init(
         modelContext: ModelContext
@@ -209,10 +210,10 @@ extension WorkoutController: UICollectionViewDelegateFlowLayout {
         layout collectionViewLayout: UICollectionViewLayout,
         sizeForItemAt indexPath: IndexPath
     ) -> CGSize {
-        return CGSize(
-            width: view.bounds.width - Constants.cellHorizontalPadding * 2,
-            height: 110
-        )
+        let width = view.bounds.width - Constants.cellHorizontalPadding * 2
+        sizingCell.configure(workoutModel: workouts[indexPath.item])
+
+        return sizingCell.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude))
     }
 
     func collectionView(
@@ -353,6 +354,5 @@ private extension WorkoutController {
         )
 
         static let cellHorizontalPadding: CGFloat = 20
-        static let itemHeight: CGFloat = 40
     }
 }

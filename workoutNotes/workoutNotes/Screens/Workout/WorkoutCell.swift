@@ -11,8 +11,8 @@ final class WorkoutCell: UICollectionViewCell {
 
     private let titleLabel: UILabel = {
         let label = UILabel()
-        label.textColor = .white
-        label.font = .systemFont(ofSize: 20, weight: .semibold)
+        label.textColor = Constants.Data.titleColor
+        label.font = Constants.Data.titleFont
         label.textAlignment = .left
         label.lineBreakMode = .byTruncatingTail
 
@@ -21,8 +21,8 @@ final class WorkoutCell: UICollectionViewCell {
 
     private let dateLabel: UILabel = {
         let label = UILabel()
-        label.textColor = .white
-        label.font = .systemFont(ofSize: 12, weight: .light)
+        label.textColor = Constants.Data.dateColor
+        label.font = Constants.Data.dateFont
         label.textAlignment = .left
 
         return label
@@ -30,23 +30,23 @@ final class WorkoutCell: UICollectionViewCell {
 
     private let separatorView: UIView = {
         let view = UIView()
-        view.backgroundColor = .white
+        view.backgroundColor = Constants.Data.separatorColor
 
         return view
     }()
 
     private let exerciseCountImage: UIImageView = {
         let imageView = UIImageView()
-        imageView.image = UIImage(systemName: "list.bullet.clipboard")
-        imageView.tintColor = .white
+        imageView.image = Constants.Data.exerciseCountImage
+        imageView.tintColor = Constants.Data.exerciseCountImageColor
 
         return imageView
     }()
 
     private let exerciseLabel: UILabel = {
         let label = UILabel()
-        label.textColor = .white
-        label.font = .systemFont(ofSize: 12, weight: .medium)
+        label.textColor = Constants.Data.exerciseLabelColor
+        label.font = Constants.Data.exerciseLabelFont
         label.textAlignment = .left
 
         return label
@@ -54,27 +54,19 @@ final class WorkoutCell: UICollectionViewCell {
 
     private let timerImage: UIImageView = {
         let imageView = UIImageView()
-        imageView.image = UIImage(systemName: "stopwatch")
-        imageView.tintColor = .white
+        imageView.image = Constants.Data.timerImage
+        imageView.tintColor = Constants.Data.timerImageColor
 
         return imageView
     }()
 
     private let timerLabel: UILabel = {
         let label = UILabel()
-        label.textColor = .white
-        label.font = .systemFont(ofSize: 12, weight: .medium)
+        label.textColor = Constants.Data.timerLabelColor
+        label.font = Constants.Data.timerLabelFont
         label.textAlignment = .left
 
         return label
-    }()
-
-    private let chevronImage: UIImageView = {
-        let imageView = UIImageView()
-        imageView.image = UIImage(systemName: "chevron.right")
-        imageView.tintColor = .white
-
-        return imageView
     }()
 
     // MARK: - Init
@@ -82,7 +74,7 @@ final class WorkoutCell: UICollectionViewCell {
     override init(frame: CGRect) {
         super.init(frame: frame)
 
-        setupView()
+        setupCellView()
         addSubviews()
     }
     
@@ -92,10 +84,9 @@ final class WorkoutCell: UICollectionViewCell {
 
     // MARK: - Setups
 
-    private func setupView() {
-        contentView.backgroundColor = Constants.cellColor
-
-        contentView.layer.cornerRadius = 20
+    private func setupCellView() {
+        contentView.backgroundColor = Constants.Data.cellColor
+        contentView.layer.cornerRadius = Constants.Data.cellCornerRadius
     }
 
     private func addSubviews() {
@@ -106,7 +97,6 @@ final class WorkoutCell: UICollectionViewCell {
         contentView.addSubview(exerciseLabel)
         contentView.addSubview(timerImage)
         contentView.addSubview(timerLabel)
-        contentView.addSubview(chevronImage)
     }
 
     // MARK: - Configure
@@ -114,61 +104,104 @@ final class WorkoutCell: UICollectionViewCell {
     public func configure(
         workoutModel: WorkoutModel
     ) {
+        prepareCellForReuse()
+
         titleLabel.text = workoutModel.workoutTitle
         dateLabel.text = workoutModel.createWorkoutDate.formatted(date: .abbreviated, time: .shortened)
-        exerciseLabel.text = "\(workoutModel.exercises.count) Exercises"
-//        if let duration = workoutModel.durationMinutes {
-//            timerLabel.text = "\(duration) mins"
-//        } else {
-//            timerLabel.text = "-"
-//        } надо будет поправить
+
+        if workoutModel.exercises.count > 0 {
+            exerciseLabel.text = "\(workoutModel.exercises.count) Exercises"
+        } else {
+            exerciseCountImage.isHidden = true
+            exerciseLabel.isHidden = true
+        }
+
+        if let startWorkoutDate = workoutModel.startWorkoutDate {
+            // TODO
+            print("AAA = \(startWorkoutDate)")
+        } else {
+            timerImage.isHidden = true
+            timerLabel.isHidden = true
+        }
+
+        if exerciseLabel.isHidden && timerLabel.isHidden {
+            separatorView.isHidden = true
+        }
+
+        setNeedsLayout()
+    }
+
+    private func prepareCellForReuse() {
+        separatorView.isHidden = false
+        exerciseCountImage.isHidden = false
+        exerciseLabel.isHidden = false
+        timerImage.isHidden = false
+        timerLabel.isHidden = false
     }
 
     // MARK: - Layout
 
     public override func layoutSubviews() {
+        super.layoutSubviews()
 
-        titleLabel.frame = .init(
-            origin: .init(
-                x: 10,
-                y: 10
-            ),
-            size: .init(
-                width: contentView.frame.width - 20,
-                height: 28
+        let availableWidth = contentView.bounds.width - Constants.Layout.horizontalInset * 2
+
+        let titleLabelSize = titleLabel.sizeThatFits(
+            CGSize(
+                width: availableWidth,
+                height: .greatestFiniteMagnitude
             )
         )
+        titleLabel.frame = .init(
+            origin: .init(
+                x: Constants.Layout.horizontalInset,
+                y: Constants.Layout.verticalInset
+            ),
+            size: titleLabelSize
+        )
 
+        let dateLabelSize = dateLabel.sizeThatFits(
+            CGSize(
+                width: availableWidth,
+                height: .greatestFiniteMagnitude
+            )
+        )
         dateLabel.frame = .init(
-            x: 10,
-            y: titleLabel.frame.maxY,
-            width: contentView.bounds.width / 2,
-            height: 30
+            origin: .init(
+                x: Constants.Layout.horizontalInset,
+                y: titleLabel.frame.maxY + Constants.Layout.dateLabelInset
+            ),
+            size: dateLabelSize
         )
 
         separatorView.frame = .init(
-            x: 10,
-            y: dateLabel.frame.maxY + 3,
-            width: contentView.bounds.width - 20,
-            height: 0.5
+            origin: .init(
+                x: Constants.Layout.horizontalInset,
+                y: dateLabel.frame.maxY + Constants.Layout.separatorInset
+            ),
+            size: .init(
+                width: availableWidth,
+                height: Constants.Layout.separatorHeight
+            )
         )
 
         exerciseCountImage.frame = .init(
-            x: 10,
-            y: separatorView.frame.maxY + 10,
-            width: 24,
-            height: 24
+            origin: .init(
+                x: Constants.Layout.horizontalInset,
+                y: separatorView.frame.maxY + Constants.Layout.footerVerticalInset
+            ),
+            size: Constants.Layout.exerciseCountImageSize
         )
 
         let exerciseLabelSize = exerciseLabel.sizeThatFits(
             CGSize(
-                width: contentView.frame.width / 2,
-                height: 30
+                width: availableWidth / 2,
+                height: .greatestFiniteMagnitude
             )
         )
         exerciseLabel.frame = .init(
             origin: .init(
-                x: exerciseCountImage.frame.maxX + 5,
+                x: exerciseCountImage.frame.maxX + Constants.Layout.exerciseLabelHorizontalInset,
                 y: exerciseCountImage.frame.midY - exerciseLabelSize.height / 2
             ),
             size: exerciseLabelSize
@@ -176,32 +209,60 @@ final class WorkoutCell: UICollectionViewCell {
 
         timerImage.frame = .init(
             origin: .init(
-                x: exerciseLabel.frame.maxX + 20,
+                x: exerciseLabel.frame.maxX + Constants.Layout.timerImageInset,
                 y: exerciseCountImage.frame.origin.y
             ),
-            size: CGSize(width: 24, height: 24)
+            size: Constants.Layout.timerImageSize
         )
 
         let timerLabelSize = timerLabel.sizeThatFits(
             CGSize(
-                width: contentView.frame.width / 2,
-                height: 30
+                width: availableWidth / 2,
+                height: .greatestFiniteMagnitude
             )
         )
         timerLabel.frame = .init(
             origin: .init(
-                x: timerImage.frame.maxX + 5,
+                x: timerImage.frame.maxX + Constants.Layout.timerLabelInset,
                 y: timerImage.frame.midY - timerLabelSize.height / 2
             ),
             size: timerLabelSize
         )
+    }
 
-        chevronImage.frame = .init(
-            origin: .init(
-                x: contentView.frame.maxX - 12 - 10,
-                y: timerImage.frame.origin.y
-            ),
-            size: CGSize(width: 10, height: 12)
+    override func sizeThatFits(_ size: CGSize) -> CGSize {
+        let availableWidth = size.width - Constants.Layout.horizontalInset * 2
+
+        let titleLabelSize = titleLabel.sizeThatFits(
+            CGSize(
+                width: availableWidth,
+                height: .greatestFiniteMagnitude
+            )
+        )
+        let titleLabelMaxY = Constants.Layout.verticalInset + titleLabelSize.height
+
+        let dateLabelSize = dateLabel.sizeThatFits(
+            CGSize(
+                width: availableWidth,
+                height: .greatestFiniteMagnitude
+            )
+        )
+        let dateLabelMaxY = titleLabelMaxY + Constants.Layout.dateLabelInset + dateLabelSize.height
+
+        if separatorView.isHidden {
+            return CGSize(
+                width: size.width,
+                height: dateLabelMaxY + Constants.Layout.bottomInset
+            )
+        }
+
+        let separatorMaxY = dateLabelMaxY + Constants.Layout.separatorInset + Constants.Layout.separatorHeight
+
+        let footerMaxY = separatorMaxY + Constants.Layout.footerVerticalInset + Constants.Layout.exerciseCountImageSize.height
+
+        return CGSize(
+            width: size.width,
+            height: footerMaxY + Constants.Layout.bottomInset
         )
     }
 }
@@ -209,11 +270,58 @@ final class WorkoutCell: UICollectionViewCell {
 private extension WorkoutCell {
 
     private struct Constants {
-        static let cellColor: UIColor = UIColor(
-            red: 0 / 255,
-            green: 131 / 255,
-            blue: 110 / 255,
-            alpha: 1.0
-        )
+
+        struct Layout {
+            static let verticalInset: CGFloat = 7
+            static let horizontalInset: CGFloat = 15
+
+            static let dateLabelInset: CGFloat = 4
+
+            static let separatorInset: CGFloat = 3
+            static let separatorHeight: CGFloat = 0.5
+
+            static let footerVerticalInset: CGFloat = 10
+
+            static let exerciseCountImageSize: CGSize = CGSize(width: 24, height: 24)
+
+            static let exerciseLabelHorizontalInset: CGFloat = 5
+
+            static let timerImageSize: CGSize = CGSize(width: 24, height: 24)
+            static let timerImageInset: CGFloat = 20
+
+            static let timerLabelInset: CGFloat = 5
+
+            static let bottomInset: CGFloat = 7
+        }
+
+        struct Data {
+            static let titleColor: UIColor = .white
+            static let titleFont: UIFont = .systemFont(ofSize: 22, weight: .semibold)
+
+            static let dateColor: UIColor = .white
+            static let dateFont: UIFont = .systemFont(ofSize: 14, weight: .light)
+
+            static let separatorColor: UIColor = .white
+
+            static let exerciseCountImage: UIImage = UIImage(systemName: "list.bullet.clipboard")!
+            static let exerciseCountImageColor: UIColor = .white
+
+            static let exerciseLabelColor: UIColor = .white
+            static let exerciseLabelFont: UIFont = .systemFont(ofSize: 12, weight: .medium)
+
+            static let timerImage: UIImage = UIImage(systemName: "stopwatch")!
+            static let timerImageColor: UIColor = .white
+
+            static let timerLabelColor: UIColor = .white
+            static let timerLabelFont: UIFont = .systemFont(ofSize: 12, weight: .medium)
+
+            static let cellColor: UIColor = UIColor(
+                red: 0 / 255,
+                green: 131 / 255,
+                blue: 110 / 255,
+                alpha: 1.0
+            )
+            static let cellCornerRadius: CGFloat = 20
+        }
     }
 }
