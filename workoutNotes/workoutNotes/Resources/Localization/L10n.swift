@@ -2,7 +2,7 @@ import Foundation
 
 enum L10n {
     enum Workout {
-        enum Alert{
+        enum Alert {
             static let addWorkout = value("workout_alert_add_workout")
             static let editWorkout = value("workout_alert_edit_workout")
             static let nameOfWorkout = value("workout_alert_placeholder")
@@ -19,6 +19,16 @@ enum L10n {
         enum PlaceHolder {
             static let createFirstWorkout = value("workout_placeholder_label_create_first_workout")
             static let addWorkout = value("")
+        }
+
+        enum DetailController {
+            static let edit = value("alert_controller_edit_title")
+            static let workoutName = value("alert_controller_placeholder_workout_name")
+            static let save = value("alert_controller_save_action")
+            static let cancel = value("alert_controller_cancel_action")
+
+            static let startWorkout = value("progress_button_start_workout")
+            static let finishWorkout = value("progress_button_finish_workout")
         }
     }
 

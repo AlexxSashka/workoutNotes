@@ -224,6 +224,7 @@ extension WorkoutController: UICollectionViewDelegateFlowLayout {
             modelContext: modelContext,
             workout: workouts[indexPath.item]
         )
+        detailController.hidesBottomBarWhenPushed = true
         navigationController?.pushViewController(detailController, animated: true)
     }
 
