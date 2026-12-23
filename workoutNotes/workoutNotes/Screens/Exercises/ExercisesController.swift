@@ -43,6 +43,7 @@ class ExercisesController: UIViewController {
     @objc
     private func didTapAddExercise() {
         let addExerciseFormController = AddExercisesFormController(modelContext: modelContext)
+        addExerciseFormController.hidesBottomBarWhenPushed = true
 
         navigationController?.pushViewController(addExerciseFormController, animated: true)
     }
@@ -50,16 +51,22 @@ class ExercisesController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
 
-        setupController()
+        view.backgroundColor = .secondarySystemBackground
+
+        setupNavBarTitle()
         setupAddExerciseButton()
     }
 
     // MARK: - Setups
 
-    private func setupController() {
-
+    private func setupNavBarTitle() {
         title = "Exercises"
-        view.backgroundColor = .secondarySystemBackground
+        navigationController?.hidesBarsOnSwipe = true
+
+        navigationController?.navigationBar.titleTextAttributes = [
+            .font: Constants.Data.navBarTitleFont,
+            .foregroundColor: Constants.Data.navBarTitleColor
+        ]
     }
 
     private func setupAddExerciseButton() {
@@ -77,5 +84,28 @@ class ExercisesController: UIViewController {
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
 
+    }
+}
+
+private extension ExercisesController {
+    private struct Constants {
+        struct Data {
+            static let navBarTitleColor: UIColor = UIColor(
+                red: 250 / 255,
+                green: 249 / 255,
+                blue: 246 / 255,
+                alpha: 1.0
+            )
+            static let navBarTitleFont: UIFont = UIFont(
+                descriptor: UIFont.systemFont(ofSize: 34, weight: .bold)
+                    .fontDescriptor.withDesign(.rounded)
+                    ?? UIFont.systemFont(ofSize: 34, weight: .bold).fontDescriptor,
+                size: 34
+            )
+        }
+
+        struct Layout {
+
+        }
     }
 }
