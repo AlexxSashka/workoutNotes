@@ -87,6 +87,8 @@ final class WorkoutCell: UICollectionViewCell {
     private func setupCellView() {
         contentView.backgroundColor = Constants.Data.cellColor
         contentView.layer.cornerRadius = Constants.Data.cellCornerRadius
+
+        contentView.clipsToBounds = true
     }
 
     private func addSubviews() {
@@ -109,26 +111,44 @@ final class WorkoutCell: UICollectionViewCell {
         titleLabel.text = workoutModel.workoutTitle
         dateLabel.text = workoutModel.createWorkoutDate.formatted(date: .abbreviated, time: .shortened)
 
-        if workoutModel.exercises.count > 0 {
+        if workoutModel.exercises.count >= 0 { // надо потом убрать равно
             exerciseLabel.text = "\(workoutModel.exercises.count) Exercises"
         } else {
             exerciseCountImage.isHidden = true
             exerciseLabel.isHidden = true
         }
 
-        if let startWorkoutDate = workoutModel.startWorkoutDate {
-            // TODO
-            print("AAA = \(startWorkoutDate)")
+        if let workoutDuration = workoutDuration(
+            startWorkout: workoutModel.startWorkoutDate,
+            finishWorkout: workoutModel.endWorkoutDate
+        ) {
+            timerLabel.text = workoutDuration
         } else {
             timerImage.isHidden = true
             timerLabel.isHidden = true
         }
 
-        if exerciseLabel.isHidden && timerLabel.isHidden {
+        if exerciseLabel.isHidden || timerLabel.isHidden {
             separatorView.isHidden = true
         }
 
         setNeedsLayout()
+    }
+
+    private func workoutDuration(
+        startWorkout: Date?,
+        finishWorkout: Date?
+    ) -> String? { // надо положить на нужное место
+        guard let startWorkout, let finishWorkout else {
+            return nil
+        }
+
+        let formatter = DateComponentsFormatter()
+        formatter.allowedUnits = [.hour, .minute]
+        formatter.unitsStyle = .short
+        formatter.zeroFormattingBehavior = .dropAll
+
+        return formatter.string(from: startWorkout, to: finishWorkout)
     }
 
     private func prepareCellForReuse() {

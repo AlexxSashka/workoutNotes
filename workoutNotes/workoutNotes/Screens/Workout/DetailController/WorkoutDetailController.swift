@@ -222,7 +222,7 @@ final class WorkoutDetailController : UIViewController {
         headerView.frame = .init(
             origin: .init(
                 x: Constants.Layout.horizontalInset,
-                y: titleLabel.frame.maxY
+                y: titleLabel.frame.maxY + Constants.Layout.headerVerticalInset
             ),
             size: headerSize
         )
@@ -270,6 +270,7 @@ private extension WorkoutDetailController {
             progressButton.configuration?.baseBackgroundColor = Constants.Data.progressButtonFinishColor
             progressButton.configuration?.title = L10n.Workout.DetailController.finishWorkout
         case .done:
+            headerView.configure(workout: workout)
             progressButton.isHidden = true
         }
     }
@@ -340,6 +341,7 @@ private extension WorkoutDetailController {
         struct Layout {
             static let horizontalInset: CGFloat = 10
 
+            static let headerVerticalInset: CGFloat = 10
 
             static let progressButtonWidth: CGFloat = 150
             static let progressButtonHeight: CGFloat = 50
