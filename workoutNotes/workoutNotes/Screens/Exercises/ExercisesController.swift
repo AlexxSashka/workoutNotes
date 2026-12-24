@@ -9,7 +9,7 @@ class ExercisesController: UIViewController {
 
     // MARK: - Subviews
 
-    let addExerciseButton: UIButton = {
+    private let addExerciseButton: UIButton = {
         let button = UIButton()
 
         let imageConfig = UIImage.SymbolConfiguration(pointSize: 24, weight: .bold)
@@ -21,9 +21,21 @@ class ExercisesController: UIViewController {
         return button
     }()
 
+    private let collectionView: UICollectionView = {
+        let layout = UICollectionViewFlowLayout()
+        layout.scrollDirection = .vertical
+
+        let collectionView = UICollectionView(frame: .zero, collectionViewLayout: layout)
+        // тут надо зарегать ячейку
+
+        return collectionView
+    }()
+
     // MARK: - Properties
 
     let modelContext: ModelContext
+    private var exercises: [ExerciseModel] = []
+
 
     // MARK: - Init
 
@@ -55,6 +67,7 @@ class ExercisesController: UIViewController {
 
         setupNavBarTitle()
         setupAddExerciseButton()
+        setupCollectionView()
     }
 
     // MARK: - Setups
@@ -79,12 +92,66 @@ class ExercisesController: UIViewController {
         navigationItem.rightBarButtonItem = UIBarButtonItem(customView: addExerciseButton)
     }
 
+    private func setupCollectionView() {
+        collectionView.dataSource = self
+        collectionView.delegate = self
+
+        view.addSubview(collectionView)
+    }
+
     // MARK: - Layout
 
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
 
+        collectionView.frame = .init(
+            origin: .zero,
+            size: view.bounds.size
+        )
     }
+}
+
+// MARK: - Data Source
+
+extension ExercisesController: UICollectionViewDataSource {
+
+    func collectionView(
+        _ collectionView: UICollectionView,
+        numberOfItemsInSection section: Int
+    ) -> Int {
+        return exercises.count
+    }
+
+    func collectionView(
+        _ collectionView: UICollectionView,
+        cellForItemAt indexPath: IndexPath
+    ) -> UICollectionViewCell {
+        return UICollectionViewCell() // надо будет кастомную свою сделать
+    }
+}
+
+// MARK: - Delegate
+
+extension ExercisesController: UICollectionViewDelegateFlowLayout {
+    func collectionView(
+        _ collectionView: UICollectionView,
+        layout collectionViewLayout: UICollectionViewLayout,
+        sizeForItemAt indexPath: IndexPath
+    ) -> CGSize {
+        CGSize(
+            width: view.bounds.width - 10 * 2,
+            height: 80
+        ) // надо будет сделать нормальный расчет
+    }
+
+    func collectionView(
+        _ collectionView: UICollectionView,
+        didSelectItemAt indexPath: IndexPath
+    ) {
+        print("Жопа")
+    }
+
+    
 }
 
 private extension ExercisesController {

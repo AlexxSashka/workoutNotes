@@ -175,9 +175,14 @@ class WorkoutController: UIViewController {
     }
 }
 
+// MARK: - Data Source
+
 extension WorkoutController: UICollectionViewDataSource{
 
-    func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
+    func collectionView(
+        _ collectionView: UICollectionView,
+        numberOfItemsInSection section: Int
+    ) -> Int {
         return workouts.count
     }
     
@@ -202,6 +207,8 @@ extension WorkoutController: UICollectionViewDataSource{
         return cell
     }
 }
+
+// MARK: - Delegate
 
 extension WorkoutController: UICollectionViewDelegateFlowLayout {
 
@@ -307,7 +314,7 @@ extension WorkoutController: UICollectionViewDelegateFlowLayout {
     }
 }
 
-    // MARK: - Work with SwiftData
+// MARK: - Work with SwiftData
 
 private extension WorkoutController {
 
