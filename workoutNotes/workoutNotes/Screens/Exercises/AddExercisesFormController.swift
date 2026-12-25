@@ -18,28 +18,41 @@ final class AddExercisesFormController: UIViewController {
         return button
     }()
 
-    private let titleField: UITextField = {
-        let field = UITextField()
-        field.placeholder = L10n.Exercise.FormController.enterExerciseName
-        field.layer.cornerRadius = 15
-        field.autocapitalizationType = .sentences
-        field.backgroundColor = .secondaryLabel
+    private let titleField: TextFieldWithPaddings = {
+        let field = TextFieldWithPaddings(insets: Constants.Layout.titleTextFieldPlaceholderInsets)
 
-        field.layer.borderWidth = 0.8
-        field.layer.borderColor = UIColor.black.cgColor
+        field.backgroundColor = Constants.Colors.titleFieldBackgroundColor
+        field.layer.cornerRadius = 15
+        field.layer.borderWidth = Constants.Data.titleFieldBorderWidth
+        field.layer.borderColor = Constants.Colors.titleFieldBorderColor.cgColor
+
+        field.font = Constants.Data.titleFieldFont
+        field.autocapitalizationType = .sentences
+
+        field.attributedPlaceholder = NSAttributedString(
+            string: L10n.Exercise.FormController.enterExerciseName,
+            attributes: [
+                .foregroundColor: Constants.Colors.titleFieldPlaceholderColor,
+                .font: Constants.Data.titleFieldPlaceholderFont
+            ]
+        )
 
         return field
     }()
 
     private let descriptionView: UITextView = {
-        let view = UITextView()
-        view.font = .systemFont(ofSize: 16)
-        view.layer.cornerRadius = 8
-        view.layer.borderWidth = 0.8
-        view.layer.borderColor = UIColor.gray.cgColor
-        view.autocapitalizationType = .sentences
+        let textView = UITextView()
 
-        return view
+        textView.backgroundColor = Constants.Colors.titleFieldBackgroundColor
+        textView.layer.cornerRadius = 15
+        textView.layer.borderWidth = 0.8
+        textView.layer.borderColor = Constants.Colors.titleFieldBorderColor.cgColor
+
+        textView.font = .systemFont(ofSize: 16, weight: .regular)
+        textView.textContainerInset = Constants.Layout.descriptionViewTextInsets
+        textView.autocapitalizationType = .sentences
+
+        return textView
     }()
 
     let imageView: UIImageView = {
@@ -83,7 +96,7 @@ final class AddExercisesFormController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = .systemBackground
+        view.backgroundColor = Constants.Colors.backgroundColor
 
         setupTitleField()
         setupDescriptionField()
@@ -103,6 +116,7 @@ final class AddExercisesFormController: UIViewController {
 
     private func setupNavigationBar() {
         navigationItem.title = L10n.Exercise.FormController.createExercise
+        navigationController?.hidesBarsOnSwipe = false
 
         navigationController?.navigationBar.titleTextAttributes = [
             .font: Constants.Data.navBarTitleFont,
@@ -286,6 +300,10 @@ private extension AddExercisesFormController {
 
     private struct Constants {
         struct Data {
+            static let titleFieldFont: UIFont = .systemFont(ofSize: 18, weight: .medium)
+            static let titleFieldBorderWidth: CGFloat = 0.8
+            static let titleFieldPlaceholderFont: UIFont = .systemFont(ofSize: 18, weight: .medium)
+
             static let navBarTitleFont: UIFont = UIFont(
                 descriptor: UIFont.systemFont(ofSize: 24, weight: .bold)
                     .fontDescriptor.withDesign(.rounded)
@@ -307,11 +325,25 @@ private extension AddExercisesFormController {
         }
 
         struct Layout {
+            static let titleTextFieldPlaceholderInsets: UIEdgeInsets = .init(
+                top: .zero,
+                left: 15,
+                bottom: .zero,
+                right: 15
+            )
+
+            static let descriptionViewTextInsets: UIEdgeInsets = UIEdgeInsets(
+                top: 7,
+                left: 5,
+                bottom: 7,
+                right: 5
+            )
+
             static let horizontalInsets: CGFloat = 15
             static let titleHeight: CGFloat = 55
 
             static let descriptionSpacing: CGFloat = 15
-            static let descriptionHeight: CGFloat = 100
+            static let descriptionHeight: CGFloat = 150
 
             static let imageSpacing: CGFloat = 15
             static let imageHeight: CGFloat = 70
@@ -325,5 +357,54 @@ private extension AddExercisesFormController {
             static let chipsHorizontalSpacing: CGFloat = 8
             static let chipsHeight: CGFloat = 36
         }
+
+        struct Colors {
+            static let backgroundColor: UIColor = .secondarySystemBackground
+
+            static let titleFieldBackgroundColor: UIColor = UIColor(
+                red: 32 / 255,
+                green: 35 / 255,
+                blue: 44 / 255,
+                alpha: 1.0
+            )
+            static let titleFieldPlaceholderColor: UIColor = UIColor(
+                red: 169 / 255,
+                green: 174 / 255,
+                blue: 189 / 255,
+                alpha: 1.0
+            )
+            static let titleFieldBorderColor: UIColor = UIColor(
+                red: 58 / 255,
+                green: 63 / 255,
+                blue: 77 / 255,
+                alpha: 1.0
+            )
+        }
+    }
+}
+
+final class TextFieldWithPaddings: UITextField {
+
+    private let insets: UIEdgeInsets
+
+    init(insets: UIEdgeInsets) {
+        self.insets = insets
+        super.init(frame: .zero)
+    }
+
+    override func textRect(forBounds bounds: CGRect) -> CGRect {
+        bounds.inset(by: insets)
+    }
+
+    override func editingRect(forBounds bounds: CGRect) -> CGRect {
+        bounds.inset(by: insets)
+    }
+
+    override func placeholderRect(forBounds bounds: CGRect) -> CGRect {
+        bounds.inset(by: insets)
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
     }
 }
