@@ -21,8 +21,12 @@ final class AddExercisesFormController: UIViewController {
     private let titleField: UITextField = {
         let field = UITextField()
         field.placeholder = L10n.Exercise.FormController.enterExerciseName
-        field.borderStyle = .roundedRect
+        field.layer.cornerRadius = 15
         field.autocapitalizationType = .sentences
+        field.backgroundColor = .secondaryLabel
+
+        field.layer.borderWidth = 0.8
+        field.layer.borderColor = UIColor.black.cgColor
 
         return field
     }()
@@ -191,41 +195,41 @@ final class AddExercisesFormController: UIViewController {
         let width = view.bounds.width
 
         titleField.frame = .init(
-            x: Constants.Layout.horizontalPadding,
+            x: Constants.Layout.horizontalInsets,
             y: view.safeAreaInsets.top + 10,
-            width: width - Constants.Layout.horizontalPadding * 2,
+            width: width - Constants.Layout.horizontalInsets * 2,
             height: Constants.Layout.titleHeight
         )
 
         descriptionView.frame = .init(
-            x: Constants.Layout.horizontalPadding,
+            x: Constants.Layout.horizontalInsets,
             y: titleField.frame.maxY + Constants.Layout.descriptionSpacing,
-            width: width - Constants.Layout.horizontalPadding * 2,
+            width: width - Constants.Layout.horizontalInsets * 2,
             height: Constants.Layout.descriptionHeight
         )
 
         imageView.frame = .init(
-            x: Constants.Layout.horizontalPadding,
+            x: Constants.Layout.horizontalInsets,
             y: descriptionView.frame.maxY + Constants.Layout.imageSpacing,
-            width: width - Constants.Layout.horizontalPadding * 2,
+            width: width - Constants.Layout.horizontalInsets * 2,
             height: Constants.Layout.imageHeight
         )
 
         addPhotoButton.frame = .init(
-            x: Constants.Layout.horizontalPadding,
+            x: Constants.Layout.horizontalInsets,
             y: imageView.frame.maxY,
-            width: width - Constants.Layout.horizontalPadding * 2,
+            width: width - Constants.Layout.horizontalInsets * 2,
             height: Constants.Layout.addPhotoButtonHeight
         )
 
         layoutMuscleButtons(
             startY: addPhotoButton.frame.maxY + Constants.Layout.muscleButtonsSpacing,
-            contentWidth: width - Constants.Layout.horizontalPadding * 2
+            contentWidth: width - Constants.Layout.horizontalInsets * 2
         )
     }
 
     private func layoutMuscleButtons(startY: CGFloat, contentWidth: CGFloat) {
-        var x = Constants.Layout.horizontalPadding
+        var x = Constants.Layout.horizontalInsets
         var y = startY
 
         for (index, muscle) in Muscle.allCases.enumerated() {
@@ -234,8 +238,8 @@ final class AddExercisesFormController: UIViewController {
             let textWidth = (muscle.title as NSString).size(withAttributes: [.font: Constants.Data.chipsFont]).width
             let chipWidth = textWidth + Constants.Layout.chipsInnerHorizontalPaddings * 2
 
-            if x + chipWidth > contentWidth + Constants.Layout.horizontalPadding {
-                x = Constants.Layout.horizontalPadding
+            if x + chipWidth > contentWidth + Constants.Layout.horizontalInsets {
+                x = Constants.Layout.horizontalInsets
                 y += Constants.Layout.chipsHeight + Constants.Layout.chipsHorizontalSpacing
             }
 
@@ -303,8 +307,8 @@ private extension AddExercisesFormController {
         }
 
         struct Layout {
-            static let horizontalPadding: CGFloat = 10
-            static let titleHeight: CGFloat = 40
+            static let horizontalInsets: CGFloat = 15
+            static let titleHeight: CGFloat = 55
 
             static let descriptionSpacing: CGFloat = 15
             static let descriptionHeight: CGFloat = 100

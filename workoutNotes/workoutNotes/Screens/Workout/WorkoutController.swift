@@ -26,7 +26,7 @@ class WorkoutController: UIViewController {
         layout.scrollDirection = .vertical
 
         let collectionView = UICollectionView(frame: .zero, collectionViewLayout: layout)
-        collectionView.backgroundColor = .secondarySystemBackground
+        collectionView.backgroundColor = Constants.Data.backgroundColor
 
         collectionView.register(
             WorkoutCell.self,
@@ -58,7 +58,7 @@ class WorkoutController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
 
-        view.backgroundColor = .secondarySystemBackground
+        view.backgroundColor = Constants.Data.backgroundColor
         setupNavigationBar()
         setupCollectionView()
         setupPlaceholder()
@@ -344,6 +344,14 @@ private extension WorkoutController {
 
 private extension WorkoutController {
     private struct Constants {
+        struct Data {
+            static let backgroundColor: UIColor = .secondarySystemBackground
+        }
+
+        struct Layout {
+
+        }
+
         static let navBarTitle: String = "Workouts"
         static let navBarTitleColor: UIColor = UIColor(
             red: 250 / 255,

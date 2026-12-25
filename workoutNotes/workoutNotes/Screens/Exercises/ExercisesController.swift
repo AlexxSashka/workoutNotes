@@ -26,6 +26,8 @@ class ExercisesController: UIViewController {
         layout.scrollDirection = .vertical
 
         let collectionView = UICollectionView(frame: .zero, collectionViewLayout: layout)
+        collectionView.backgroundColor = .secondarySystemBackground
+
         collectionView.register(
             ExerciseCell.self,
             forCellWithReuseIdentifier: ExerciseCell.reuseIdentifier
@@ -66,7 +68,6 @@ class ExercisesController: UIViewController {
         super.viewDidLoad()
 
         view.backgroundColor = .secondarySystemBackground
-
 
         setupAddExerciseButton()
         setupCollectionView()

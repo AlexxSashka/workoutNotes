@@ -75,7 +75,7 @@ final class WorkoutDetailController : UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
 
-        view.backgroundColor = .secondarySystemBackground
+        view.backgroundColor = Constants.Data.backgroundColor
 
         setup()
     }
@@ -310,6 +310,8 @@ private extension WorkoutDetailController {
 
     private struct Constants {
         struct Data {
+            static let backgroundColor: UIColor = .secondarySystemBackground
+
             static let editButtonImage: UIImage = UIImage(
                 systemName: "pencil",
                 withConfiguration: UIImage.SymbolConfiguration(pointSize: 20, weight: .bold)
