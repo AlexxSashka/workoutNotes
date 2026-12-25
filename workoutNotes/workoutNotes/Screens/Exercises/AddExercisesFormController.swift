@@ -12,34 +12,47 @@ final class AddExercisesFormController: UIViewController {
 
     private let saveButton: UIButton = {
         let button = UIButton()
-
-        let imageConfig = UIImage.SymbolConfiguration(pointSize: 20, weight: .bold)
-        let image = UIImage(systemName: "checkmark", withConfiguration: imageConfig)
-
-        button.setImage(image, for: .normal)
-        button.tintColor = .white
+        button.setImage(Constants.Data.saveButtonImage, for: .normal)
+        button.tintColor = Constants.Data.saveButtonColor
 
         return button
     }()
 
-    private let titleField: UITextField = {
-        let field = UITextField()
-        field.placeholder = L10n.Exercise.FormController.enterExerciseName
-        field.borderStyle = .roundedRect
+    private let titleField: TextFieldWithPaddings = {
+        let field = TextFieldWithPaddings(insets: Constants.Layout.titleTextFieldPlaceholderInsets)
+
+        field.backgroundColor = Constants.Colors.titleFieldBackgroundColor
+        field.layer.cornerRadius = 15
+        field.layer.borderWidth = Constants.Data.titleFieldBorderWidth
+        field.layer.borderColor = Constants.Colors.titleFieldBorderColor.cgColor
+
+        field.font = Constants.Data.titleFieldFont
         field.autocapitalizationType = .sentences
+
+        field.attributedPlaceholder = NSAttributedString(
+            string: L10n.Exercise.FormController.enterExerciseName,
+            attributes: [
+                .foregroundColor: Constants.Colors.titleFieldPlaceholderColor,
+                .font: Constants.Data.titleFieldPlaceholderFont
+            ]
+        )
 
         return field
     }()
 
     private let descriptionView: UITextView = {
-        let view = UITextView()
-        view.font = .systemFont(ofSize: 16)
-        view.layer.cornerRadius = 8
-        view.layer.borderWidth = 0.8
-        view.layer.borderColor = UIColor.gray.cgColor
-        view.autocapitalizationType = .sentences
+        let textView = UITextView()
 
-        return view
+        textView.backgroundColor = Constants.Colors.titleFieldBackgroundColor
+        textView.layer.cornerRadius = 15
+        textView.layer.borderWidth = 0.8
+        textView.layer.borderColor = Constants.Colors.titleFieldBorderColor.cgColor
+
+        textView.font = .systemFont(ofSize: 16, weight: .regular)
+        textView.textContainerInset = Constants.Layout.descriptionViewTextInsets
+        textView.autocapitalizationType = .sentences
+
+        return textView
     }()
 
     let imageView: UIImageView = {
@@ -83,9 +96,8 @@ final class AddExercisesFormController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = .systemBackground
+        view.backgroundColor = Constants.Colors.backgroundColor
 
-        setupNavigationBar()
         setupTitleField()
         setupDescriptionField()
 
@@ -94,10 +106,22 @@ final class AddExercisesFormController: UIViewController {
         setupMuscleButtons()
     }
 
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+
+        setupNavigationBar()
+    }
+
     // Setups
 
     private func setupNavigationBar() {
         navigationItem.title = L10n.Exercise.FormController.createExercise
+        navigationController?.hidesBarsOnSwipe = false
+
+        navigationController?.navigationBar.titleTextAttributes = [
+            .font: Constants.Data.navBarTitleFont,
+            .foregroundColor: Constants.Data.navBarTitleColor
+        ]
 
         saveButton.addTarget(self, action: #selector(didTapSaveButton), for: .touchUpInside)
         navigationItem.rightBarButtonItem = UIBarButtonItem(customView: saveButton)
@@ -127,8 +151,8 @@ final class AddExercisesFormController: UIViewController {
 
             button.setTitle(muscle.title, for: .normal)
             button.setTitleColor(.label, for: .normal)
-            button.titleLabel?.font = Constants.chipsFont
-            button.layer.cornerRadius = Constants.chipsHeight / 2
+            button.titleLabel?.font = Constants.Data.chipsFont
+            button.layer.cornerRadius = Constants.Layout.chipsHeight / 2
             button.layer.borderColor = UIColor.systemGray4.cgColor
             button.layer.borderWidth = 1
 
@@ -185,61 +209,61 @@ final class AddExercisesFormController: UIViewController {
         let width = view.bounds.width
 
         titleField.frame = .init(
-            x: Constants.horizontalPadding,
+            x: Constants.Layout.horizontalInsets,
             y: view.safeAreaInsets.top + 10,
-            width: width - Constants.horizontalPadding * 2,
-            height: Constants.titleHeight
+            width: width - Constants.Layout.horizontalInsets * 2,
+            height: Constants.Layout.titleHeight
         )
 
         descriptionView.frame = .init(
-            x: Constants.horizontalPadding,
-            y: titleField.frame.maxY + Constants.descriptionSpacing,
-            width: width - Constants.horizontalPadding * 2,
-            height: Constants.descriptionHeight
+            x: Constants.Layout.horizontalInsets,
+            y: titleField.frame.maxY + Constants.Layout.descriptionSpacing,
+            width: width - Constants.Layout.horizontalInsets * 2,
+            height: Constants.Layout.descriptionHeight
         )
 
         imageView.frame = .init(
-            x: Constants.horizontalPadding,
-            y: descriptionView.frame.maxY + Constants.imageSpacing,
-            width: width - Constants.horizontalPadding * 2,
-            height: Constants.imageHeight
+            x: Constants.Layout.horizontalInsets,
+            y: descriptionView.frame.maxY + Constants.Layout.imageSpacing,
+            width: width - Constants.Layout.horizontalInsets * 2,
+            height: Constants.Layout.imageHeight
         )
 
         addPhotoButton.frame = .init(
-            x: Constants.horizontalPadding,
+            x: Constants.Layout.horizontalInsets,
             y: imageView.frame.maxY,
-            width: width - Constants.horizontalPadding * 2,
-            height: Constants.addPhotoButtonHeight
+            width: width - Constants.Layout.horizontalInsets * 2,
+            height: Constants.Layout.addPhotoButtonHeight
         )
 
         layoutMuscleButtons(
-            startY: addPhotoButton.frame.maxY + Constants.muscleButtonsSpacing,
-            contentWidth: width - Constants.horizontalPadding * 2
+            startY: addPhotoButton.frame.maxY + Constants.Layout.muscleButtonsSpacing,
+            contentWidth: width - Constants.Layout.horizontalInsets * 2
         )
     }
 
     private func layoutMuscleButtons(startY: CGFloat, contentWidth: CGFloat) {
-        var x = Constants.horizontalPadding
+        var x = Constants.Layout.horizontalInsets
         var y = startY
 
         for (index, muscle) in Muscle.allCases.enumerated() {
             let button = muscleButtons[index]
 
-            let textWidth = (muscle.title as NSString).size(withAttributes: [.font: Constants.chipsFont]).width
-            let chipWidth = textWidth + Constants.chipsInnerHorizontalPaddings * 2
+            let textWidth = (muscle.title as NSString).size(withAttributes: [.font: Constants.Data.chipsFont]).width
+            let chipWidth = textWidth + Constants.Layout.chipsInnerHorizontalPaddings * 2
 
-            if x + chipWidth > contentWidth + Constants.horizontalPadding {
-                x = Constants.horizontalPadding
-                y += Constants.chipsHeight + Constants.chipsHorizontalSpacing
+            if x + chipWidth > contentWidth + Constants.Layout.horizontalInsets {
+                x = Constants.Layout.horizontalInsets
+                y += Constants.Layout.chipsHeight + Constants.Layout.chipsHorizontalSpacing
             }
 
             button.frame = CGRect(
                 x: x,
                 y: y,
                 width: chipWidth,
-                height: Constants.chipsHeight
+                height: Constants.Layout.chipsHeight
             )
-            x += chipWidth + Constants.chipsHorizontalSpacing
+            x += chipWidth + Constants.Layout.chipsHorizontalSpacing
         }
     }
 }
@@ -275,22 +299,112 @@ extension AddExercisesFormController: PHPickerViewControllerDelegate {
 private extension AddExercisesFormController {
 
     private struct Constants {
-        static let horizontalPadding: CGFloat = 10
-        static let titleHeight: CGFloat = 40
+        struct Data {
+            static let titleFieldFont: UIFont = .systemFont(ofSize: 18, weight: .medium)
+            static let titleFieldBorderWidth: CGFloat = 0.8
+            static let titleFieldPlaceholderFont: UIFont = .systemFont(ofSize: 18, weight: .medium)
 
-        static let descriptionSpacing: CGFloat = 15
-        static let descriptionHeight: CGFloat = 100
+            static let navBarTitleFont: UIFont = UIFont(
+                descriptor: UIFont.systemFont(ofSize: 24, weight: .bold)
+                    .fontDescriptor.withDesign(.rounded)
+                    ?? UIFont.systemFont(ofSize: 24, weight: .bold).fontDescriptor,
+                size: 24
+            )
+            static let navBarTitleColor: UIColor = .white
 
-        static let imageSpacing: CGFloat = 15
-        static let imageHeight: CGFloat = 70
+            static let saveButtonImage: UIImage = UIImage(
+                systemName: "checkmark",
+                withConfiguration: UIImage.SymbolConfiguration(
+                    pointSize: 20,
+                    weight: .bold
+                )
+            )!
+            static let saveButtonColor: UIColor = .white
 
-        static let addPhotoButtonSpacing: CGFloat = 10
-        static let addPhotoButtonHeight: CGFloat = 40
+            static let chipsFont: UIFont = .systemFont(ofSize: 15, weight: .medium)
+        }
 
-        static let muscleButtonsSpacing: CGFloat = 15
-        static let chipsFont: UIFont = .systemFont(ofSize: 15, weight: .medium)
-        static let chipsInnerHorizontalPaddings: CGFloat = 8
-        static let chipsHorizontalSpacing: CGFloat = 8
-        static let chipsHeight: CGFloat = 36
+        struct Layout {
+            static let titleTextFieldPlaceholderInsets: UIEdgeInsets = .init(
+                top: .zero,
+                left: 15,
+                bottom: .zero,
+                right: 15
+            )
+
+            static let descriptionViewTextInsets: UIEdgeInsets = UIEdgeInsets(
+                top: 7,
+                left: 5,
+                bottom: 7,
+                right: 5
+            )
+
+            static let horizontalInsets: CGFloat = 15
+            static let titleHeight: CGFloat = 55
+
+            static let descriptionSpacing: CGFloat = 15
+            static let descriptionHeight: CGFloat = 150
+
+            static let imageSpacing: CGFloat = 15
+            static let imageHeight: CGFloat = 70
+
+            static let addPhotoButtonSpacing: CGFloat = 10
+            static let addPhotoButtonHeight: CGFloat = 40
+
+            static let muscleButtonsSpacing: CGFloat = 15
+
+            static let chipsInnerHorizontalPaddings: CGFloat = 8
+            static let chipsHorizontalSpacing: CGFloat = 8
+            static let chipsHeight: CGFloat = 36
+        }
+
+        struct Colors {
+            static let backgroundColor: UIColor = .secondarySystemBackground
+
+            static let titleFieldBackgroundColor: UIColor = UIColor(
+                red: 32 / 255,
+                green: 35 / 255,
+                blue: 44 / 255,
+                alpha: 1.0
+            )
+            static let titleFieldPlaceholderColor: UIColor = UIColor(
+                red: 169 / 255,
+                green: 174 / 255,
+                blue: 189 / 255,
+                alpha: 1.0
+            )
+            static let titleFieldBorderColor: UIColor = UIColor(
+                red: 58 / 255,
+                green: 63 / 255,
+                blue: 77 / 255,
+                alpha: 1.0
+            )
+        }
+    }
+}
+
+final class TextFieldWithPaddings: UITextField {
+
+    private let insets: UIEdgeInsets
+
+    init(insets: UIEdgeInsets) {
+        self.insets = insets
+        super.init(frame: .zero)
+    }
+
+    override func textRect(forBounds bounds: CGRect) -> CGRect {
+        bounds.inset(by: insets)
+    }
+
+    override func editingRect(forBounds bounds: CGRect) -> CGRect {
+        bounds.inset(by: insets)
+    }
+
+    override func placeholderRect(forBounds bounds: CGRect) -> CGRect {
+        bounds.inset(by: insets)
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
     }
 }
