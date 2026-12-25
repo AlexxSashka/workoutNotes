@@ -26,7 +26,10 @@ class ExercisesController: UIViewController {
         layout.scrollDirection = .vertical
 
         let collectionView = UICollectionView(frame: .zero, collectionViewLayout: layout)
-        // тут надо зарегать ячейку
+        collectionView.register(
+            ExerciseCell.self,
+            forCellWithReuseIdentifier: ExerciseCell.reuseIdentifier
+        )
 
         return collectionView
     }()
@@ -35,7 +38,6 @@ class ExercisesController: UIViewController {
 
     let modelContext: ModelContext
     private var exercises: [ExerciseModel] = []
-
 
     // MARK: - Init
 
@@ -65,9 +67,23 @@ class ExercisesController: UIViewController {
 
         view.backgroundColor = .secondarySystemBackground
 
-        setupNavBarTitle()
+
         setupAddExerciseButton()
         setupCollectionView()
+    }
+
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+
+        loadExercises()
+        setupNavBarTitle()
+    }
+
+    private func loadExercises() {
+        let descriptor = FetchDescriptor<ExerciseModel>()
+
+        exercises = (try? modelContext.fetch(descriptor)) ?? []
+        collectionView.reloadData()
     }
 
     // MARK: - Setups
@@ -126,7 +142,18 @@ extension ExercisesController: UICollectionViewDataSource {
         _ collectionView: UICollectionView,
         cellForItemAt indexPath: IndexPath
     ) -> UICollectionViewCell {
-        return UICollectionViewCell() // надо будет кастомную свою сделать
+
+        guard
+            let cell = collectionView.dequeueReusableCell(
+                withReuseIdentifier: ExerciseCell.reuseIdentifier,
+                for: indexPath
+            ) as? ExerciseCell
+        else {
+            return UICollectionViewCell()
+        }
+        cell.configure(exerciseModel: exercises[indexPath.item])
+
+        return cell
     }
 }
 

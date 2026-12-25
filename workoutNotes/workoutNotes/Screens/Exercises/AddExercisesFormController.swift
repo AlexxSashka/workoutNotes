@@ -12,12 +12,8 @@ final class AddExercisesFormController: UIViewController {
 
     private let saveButton: UIButton = {
         let button = UIButton()
-
-        let imageConfig = UIImage.SymbolConfiguration(pointSize: 20, weight: .bold)
-        let image = UIImage(systemName: "checkmark", withConfiguration: imageConfig)
-
-        button.setImage(image, for: .normal)
-        button.tintColor = .white
+        button.setImage(Constants.Data.saveButtonImage, for: .normal)
+        button.tintColor = Constants.Data.saveButtonColor
 
         return button
     }()
@@ -85,7 +81,6 @@ final class AddExercisesFormController: UIViewController {
         super.viewDidLoad()
         view.backgroundColor = .systemBackground
 
-        setupNavigationBar()
         setupTitleField()
         setupDescriptionField()
 
@@ -94,10 +89,21 @@ final class AddExercisesFormController: UIViewController {
         setupMuscleButtons()
     }
 
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+
+        setupNavigationBar()
+    }
+
     // Setups
 
     private func setupNavigationBar() {
         navigationItem.title = L10n.Exercise.FormController.createExercise
+
+        navigationController?.navigationBar.titleTextAttributes = [
+            .font: Constants.Data.navBarTitleFont,
+            .foregroundColor: Constants.Data.navBarTitleColor
+        ]
 
         saveButton.addTarget(self, action: #selector(didTapSaveButton), for: .touchUpInside)
         navigationItem.rightBarButtonItem = UIBarButtonItem(customView: saveButton)
@@ -127,8 +133,8 @@ final class AddExercisesFormController: UIViewController {
 
             button.setTitle(muscle.title, for: .normal)
             button.setTitleColor(.label, for: .normal)
-            button.titleLabel?.font = Constants.chipsFont
-            button.layer.cornerRadius = Constants.chipsHeight / 2
+            button.titleLabel?.font = Constants.Data.chipsFont
+            button.layer.cornerRadius = Constants.Layout.chipsHeight / 2
             button.layer.borderColor = UIColor.systemGray4.cgColor
             button.layer.borderWidth = 1
 
@@ -185,61 +191,61 @@ final class AddExercisesFormController: UIViewController {
         let width = view.bounds.width
 
         titleField.frame = .init(
-            x: Constants.horizontalPadding,
+            x: Constants.Layout.horizontalPadding,
             y: view.safeAreaInsets.top + 10,
-            width: width - Constants.horizontalPadding * 2,
-            height: Constants.titleHeight
+            width: width - Constants.Layout.horizontalPadding * 2,
+            height: Constants.Layout.titleHeight
         )
 
         descriptionView.frame = .init(
-            x: Constants.horizontalPadding,
-            y: titleField.frame.maxY + Constants.descriptionSpacing,
-            width: width - Constants.horizontalPadding * 2,
-            height: Constants.descriptionHeight
+            x: Constants.Layout.horizontalPadding,
+            y: titleField.frame.maxY + Constants.Layout.descriptionSpacing,
+            width: width - Constants.Layout.horizontalPadding * 2,
+            height: Constants.Layout.descriptionHeight
         )
 
         imageView.frame = .init(
-            x: Constants.horizontalPadding,
-            y: descriptionView.frame.maxY + Constants.imageSpacing,
-            width: width - Constants.horizontalPadding * 2,
-            height: Constants.imageHeight
+            x: Constants.Layout.horizontalPadding,
+            y: descriptionView.frame.maxY + Constants.Layout.imageSpacing,
+            width: width - Constants.Layout.horizontalPadding * 2,
+            height: Constants.Layout.imageHeight
         )
 
         addPhotoButton.frame = .init(
-            x: Constants.horizontalPadding,
+            x: Constants.Layout.horizontalPadding,
             y: imageView.frame.maxY,
-            width: width - Constants.horizontalPadding * 2,
-            height: Constants.addPhotoButtonHeight
+            width: width - Constants.Layout.horizontalPadding * 2,
+            height: Constants.Layout.addPhotoButtonHeight
         )
 
         layoutMuscleButtons(
-            startY: addPhotoButton.frame.maxY + Constants.muscleButtonsSpacing,
-            contentWidth: width - Constants.horizontalPadding * 2
+            startY: addPhotoButton.frame.maxY + Constants.Layout.muscleButtonsSpacing,
+            contentWidth: width - Constants.Layout.horizontalPadding * 2
         )
     }
 
     private func layoutMuscleButtons(startY: CGFloat, contentWidth: CGFloat) {
-        var x = Constants.horizontalPadding
+        var x = Constants.Layout.horizontalPadding
         var y = startY
 
         for (index, muscle) in Muscle.allCases.enumerated() {
             let button = muscleButtons[index]
 
-            let textWidth = (muscle.title as NSString).size(withAttributes: [.font: Constants.chipsFont]).width
-            let chipWidth = textWidth + Constants.chipsInnerHorizontalPaddings * 2
+            let textWidth = (muscle.title as NSString).size(withAttributes: [.font: Constants.Data.chipsFont]).width
+            let chipWidth = textWidth + Constants.Layout.chipsInnerHorizontalPaddings * 2
 
-            if x + chipWidth > contentWidth + Constants.horizontalPadding {
-                x = Constants.horizontalPadding
-                y += Constants.chipsHeight + Constants.chipsHorizontalSpacing
+            if x + chipWidth > contentWidth + Constants.Layout.horizontalPadding {
+                x = Constants.Layout.horizontalPadding
+                y += Constants.Layout.chipsHeight + Constants.Layout.chipsHorizontalSpacing
             }
 
             button.frame = CGRect(
                 x: x,
                 y: y,
                 width: chipWidth,
-                height: Constants.chipsHeight
+                height: Constants.Layout.chipsHeight
             )
-            x += chipWidth + Constants.chipsHorizontalSpacing
+            x += chipWidth + Constants.Layout.chipsHorizontalSpacing
         }
     }
 }
@@ -275,22 +281,45 @@ extension AddExercisesFormController: PHPickerViewControllerDelegate {
 private extension AddExercisesFormController {
 
     private struct Constants {
-        static let horizontalPadding: CGFloat = 10
-        static let titleHeight: CGFloat = 40
+        struct Data {
+            static let navBarTitleFont: UIFont = UIFont(
+                descriptor: UIFont.systemFont(ofSize: 24, weight: .bold)
+                    .fontDescriptor.withDesign(.rounded)
+                    ?? UIFont.systemFont(ofSize: 24, weight: .bold).fontDescriptor,
+                size: 24
+            )
+            static let navBarTitleColor: UIColor = .white
 
-        static let descriptionSpacing: CGFloat = 15
-        static let descriptionHeight: CGFloat = 100
+            static let saveButtonImage: UIImage = UIImage(
+                systemName: "checkmark",
+                withConfiguration: UIImage.SymbolConfiguration(
+                    pointSize: 20,
+                    weight: .bold
+                )
+            )!
+            static let saveButtonColor: UIColor = .white
 
-        static let imageSpacing: CGFloat = 15
-        static let imageHeight: CGFloat = 70
+            static let chipsFont: UIFont = .systemFont(ofSize: 15, weight: .medium)
+        }
 
-        static let addPhotoButtonSpacing: CGFloat = 10
-        static let addPhotoButtonHeight: CGFloat = 40
+        struct Layout {
+            static let horizontalPadding: CGFloat = 10
+            static let titleHeight: CGFloat = 40
 
-        static let muscleButtonsSpacing: CGFloat = 15
-        static let chipsFont: UIFont = .systemFont(ofSize: 15, weight: .medium)
-        static let chipsInnerHorizontalPaddings: CGFloat = 8
-        static let chipsHorizontalSpacing: CGFloat = 8
-        static let chipsHeight: CGFloat = 36
+            static let descriptionSpacing: CGFloat = 15
+            static let descriptionHeight: CGFloat = 100
+
+            static let imageSpacing: CGFloat = 15
+            static let imageHeight: CGFloat = 70
+
+            static let addPhotoButtonSpacing: CGFloat = 10
+            static let addPhotoButtonHeight: CGFloat = 40
+
+            static let muscleButtonsSpacing: CGFloat = 15
+
+            static let chipsInnerHorizontalPaddings: CGFloat = 8
+            static let chipsHorizontalSpacing: CGFloat = 8
+            static let chipsHeight: CGFloat = 36
+        }
     }
 }

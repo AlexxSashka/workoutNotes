@@ -67,8 +67,8 @@ class WorkoutController: UIViewController {
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
 
-        setupNavBarTitle()
         loadWorkouts()
+        setupNavBarTitle()
     }
 
     // MARK: - Layout
@@ -199,10 +199,7 @@ extension WorkoutController: UICollectionViewDataSource{
         else {
             return UICollectionViewCell()
         }
-
-        cell.configure(
-            workoutModel: workouts[indexPath.item]
-        )
+        cell.configure(workoutModel: workouts[indexPath.item])
 
         return cell
     }
