@@ -13,7 +13,7 @@ final class AddExercisesFormController: UIViewController {
     private let saveButton: UIButton = {
         let button = UIButton()
         button.setImage(Constants.Data.saveButtonImage, for: .normal)
-        button.tintColor = Constants.Data.saveButtonColor
+        button.tintColor = Constants.Colors.saveButtonColor
 
         return button
     }()
@@ -98,12 +98,16 @@ final class AddExercisesFormController: UIViewController {
         super.viewDidLoad()
         view.backgroundColor = Constants.Colors.backgroundColor
 
-        setupTitleField()
-        setupDescriptionField()
-
-        setupAddPhotoButton()
-        setupImageView()
+        setupViews()
         setupMuscleButtons()
+
+        // надо убрать в метод отдельный
+        titleField.addTarget(
+            self,
+            action: #selector(titleFieldDidChange),
+            for: .editingChanged
+        )
+        updateSaveButtonState()
     }
 
     override func viewWillAppear(_ animated: Bool) {
@@ -120,29 +124,36 @@ final class AddExercisesFormController: UIViewController {
 
         navigationController?.navigationBar.titleTextAttributes = [
             .font: Constants.Data.navBarTitleFont,
-            .foregroundColor: Constants.Data.navBarTitleColor
+            .foregroundColor: Constants.Colors.navBarTitleColor
         ]
 
         saveButton.addTarget(self, action: #selector(didTapSaveButton), for: .touchUpInside)
         navigationItem.rightBarButtonItem = UIBarButtonItem(customView: saveButton)
+        updateSaveButtonState()
     }
 
-    private func setupTitleField() {
+    private func setupViews() {
         view.addSubview(titleField)
-    }
-
-    private func setupDescriptionField() {
         view.addSubview(descriptionView)
-    }
-
-    private func setupImageView() {
         view.addSubview(imageView)
+        view.addSubview(addPhotoButton)
+
+        addPhotoButton.addTarget(self, action: #selector(didTapAddPhotoButton), for: .touchUpInside)
     }
 
-    private func setupAddPhotoButton() {
-        addPhotoButton.addTarget(self, action: #selector(didTapAddPhotoButton), for: .touchUpInside)
+    @objc
+    private func titleFieldDidChange() {
+        updateSaveButtonState()
+    }
 
-        view.addSubview(addPhotoButton)
+    private func updateSaveButtonState() {
+        let hasTitle = !(titleField.text ?? "")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .isEmpty
+        let isValid = hasTitle && !selectedMuscles.isEmpty
+
+        saveButton.isEnabled = isValid
+        saveButton.alpha = isValid ? 1.0 : 0.4
     }
 
     private func setupMuscleButtons() {
@@ -168,6 +179,27 @@ final class AddExercisesFormController: UIViewController {
 
     @objc
     private func didTapSaveButton() {
+        let title = (titleField.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !title.isEmpty && !selectedMuscles.isEmpty else {
+            return
+        }
+
+        let details = (descriptionView.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+
+        let exercise = ExerciseModel(
+            title: title,
+            details: details,
+            muscles: Array(selectedMuscles)
+        )
+        exercise.image = imageView.image
+        modelContext.insert(exercise)
+
+        do {
+            try modelContext.save()
+        } catch {
+            print("Ошибка сохранения упражнения: \(error)")
+        }
+
         // тут надо добавить сохранение
         navigationController?.popViewController(animated: true)
     }
@@ -199,6 +231,8 @@ final class AddExercisesFormController: UIViewController {
         sender.backgroundColor = isSelected ? .brown : .clear
         sender.layer.borderColor = (isSelected ? UIColor.brown : UIColor.systemGray4).cgColor
         sender.setTitleColor(isSelected ? .white : .label, for: .normal)
+
+        updateSaveButtonState()
     }
 
     // MARK: - Layout
@@ -310,7 +344,6 @@ private extension AddExercisesFormController {
                     ?? UIFont.systemFont(ofSize: 24, weight: .bold).fontDescriptor,
                 size: 24
             )
-            static let navBarTitleColor: UIColor = .white
 
             static let saveButtonImage: UIImage = UIImage(
                 systemName: "checkmark",
@@ -319,7 +352,6 @@ private extension AddExercisesFormController {
                     weight: .bold
                 )
             )!
-            static let saveButtonColor: UIColor = .white
 
             static let chipsFont: UIFont = .systemFont(ofSize: 15, weight: .medium)
         }
@@ -360,6 +392,9 @@ private extension AddExercisesFormController {
 
         struct Colors {
             static let backgroundColor: UIColor = .secondarySystemBackground
+
+            static let navBarTitleColor: UIColor = .white
+            static let saveButtonColor: UIColor = .white
 
             static let titleFieldBackgroundColor: UIColor = UIColor(
                 red: 32 / 255,
