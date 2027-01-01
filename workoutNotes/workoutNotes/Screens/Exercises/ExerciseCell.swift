@@ -13,6 +13,9 @@ final class ExerciseCell: UICollectionViewCell {
     private let imageView: UIImageView = {
         let imageView = UIImageView()
         imageView.layer.cornerRadius = Constants.Data.imageViewCornerRadious
+        imageView.clipsToBounds = true
+        imageView.contentMode = .scaleAspectFill
+        imageView.backgroundColor = Constants.Colors.imageViewPlaceholderColor
 
         return imageView
     }()
@@ -21,7 +24,7 @@ final class ExerciseCell: UICollectionViewCell {
         let label = UILabel()
         label.textColor = Constants.Data.titleLabelColor
         label.font = Constants.Data.titleLabelFont
-        label.numberOfLines = 1
+        label.numberOfLines = 2
 
         return label
     }()
@@ -38,11 +41,19 @@ final class ExerciseCell: UICollectionViewCell {
     override init(frame: CGRect) {
         super.init(frame: frame)
 
+        setupCellView()
         setup()
     }
     
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
+    }
+
+    private func setupCellView() {
+        contentView.backgroundColor = Constants.Colors.cellColor
+        contentView.layer.cornerRadius = 20
+
+        contentView.clipsToBounds = true
     }
 
     private func setup() {
@@ -103,7 +114,16 @@ final class ExerciseCell: UICollectionViewCell {
     public func configure(
         exerciseModel: ExerciseModel
     ) {
-        imageView.image = exerciseModel.image
+        if let image = exerciseModel.image {
+            imageView.image = image
+            imageView.contentMode = .scaleAspectFill
+            imageView.tintColor = nil
+        } else {
+            imageView.image = Constants.Data.imageViewPlaceholderImage
+            imageView.contentMode = .center
+            imageView.tintColor = Constants.Colors.imageViewPlaceholderTintColor
+        }
+
         titleLabel.text = exerciseModel.title
         detailLabel.text = exerciseModel.details
 
@@ -115,10 +135,14 @@ private extension ExerciseCell {
 
     private struct Constants {
         struct Data {
-            static let imageViewCornerRadious: CGFloat = 10
+            static let imageViewCornerRadious: CGFloat = 20
+            static let imageViewPlaceholderImage: UIImage = UIImage(
+                systemName: "figure.strengthtraining.traditional",
+                withConfiguration: UIImage.SymbolConfiguration(pointSize: 50, weight: .regular)
+            )!
 
             static let titleLabelColor: UIColor = .white
-            static let titleLabelFont: UIFont = .systemFont(ofSize: 14, weight: .bold)
+            static let titleLabelFont: UIFont = .systemFont(ofSize: 18, weight: .semibold)
 
             static let detailLabelColor: UIColor = .white
             static let detailLabelFont: UIFont = .systemFont(ofSize: 12, weight: .medium)
@@ -127,12 +151,24 @@ private extension ExerciseCell {
         struct Layout {
             static let imageViewVerticalInset: CGFloat = 10
             static let imageViewLeftInset: CGFloat = 10
-            static let imageViewSize: CGSize = CGSize(width: 60, height: 40)
+            static let imageViewSize: CGSize = CGSize(width: 120, height: 80)
 
             static let titleLabelHorizontalInset: CGFloat = 10
 
             static let detailLabelHorizontalInset: CGFloat = 10
             static let detailLabelTopInset: CGFloat = 7
+        }
+
+        struct Colors {
+            static let cellColor: UIColor = UIColor(
+                red: 64 / 255,
+                green: 156 / 255,
+                blue: 141 / 255,
+                alpha: 1.0
+            )
+
+            static let imageViewPlaceholderColor: UIColor = .black.withAlphaComponent(0.15)
+            static let imageViewPlaceholderTintColor: UIColor = .white.withAlphaComponent(0.7)
         }
     }
 }

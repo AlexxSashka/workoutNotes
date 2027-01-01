@@ -39,7 +39,20 @@ class ExercisesController: UIViewController {
     // MARK: - Properties
 
     let modelContext: ModelContext
+
     private var exercises: [ExerciseModel] = []
+    private var filteredExercises: [ExerciseModel] = []
+
+    private let sizingCell = ExerciseCell()
+
+    private let searchController = UISearchController(searchResultsController: nil)
+    private var isSearching: Bool {
+        searchController.isActive && !(searchController.searchBar.text ?? "").isEmpty
+    }
+    private var displayedExercises: [ExerciseModel] {
+        isSearching ? filteredExercises : exercises
+    }
+
 
     // MARK: - Init
 
@@ -71,6 +84,7 @@ class ExercisesController: UIViewController {
 
         setupAddExerciseButton()
         setupCollectionView()
+        setupSearchController()
     }
 
     override func viewWillAppear(_ animated: Bool) {
@@ -91,7 +105,6 @@ class ExercisesController: UIViewController {
 
     private func setupNavBarTitle() {
         title = "Exercises"
-        navigationController?.hidesBarsOnSwipe = true
 
         navigationController?.navigationBar.titleTextAttributes = [
             .font: Constants.Data.navBarTitleFont,
@@ -116,6 +129,15 @@ class ExercisesController: UIViewController {
         view.addSubview(collectionView)
     }
 
+    private func setupSearchController() {
+        searchController.searchResultsUpdater = self
+        searchController.obscuresBackgroundDuringPresentation = false
+        searchController.searchBar.placeholder = "Поиск упражнений"
+        navigationItem.searchController = searchController
+        navigationItem.hidesSearchBarWhenScrolling = false
+        definesPresentationContext = false
+    }
+
     // MARK: - Layout
 
     override func viewDidLayoutSubviews() {
@@ -136,7 +158,7 @@ extension ExercisesController: UICollectionViewDataSource {
         _ collectionView: UICollectionView,
         numberOfItemsInSection section: Int
     ) -> Int {
-        return exercises.count
+        return displayedExercises.count
     }
 
     func collectionView(
@@ -152,7 +174,7 @@ extension ExercisesController: UICollectionViewDataSource {
         else {
             return UICollectionViewCell()
         }
-        cell.configure(exerciseModel: exercises[indexPath.item])
+        cell.configure(exerciseModel: displayedExercises[indexPath.item])
 
         return cell
     }
@@ -166,10 +188,10 @@ extension ExercisesController: UICollectionViewDelegateFlowLayout {
         layout collectionViewLayout: UICollectionViewLayout,
         sizeForItemAt indexPath: IndexPath
     ) -> CGSize {
-        CGSize(
-            width: view.bounds.width - 10 * 2,
-            height: 80
-        ) // надо будет сделать нормальный расчет
+        let width = view.bounds.width - Constants.Layout.horizontalPadding * 2
+        sizingCell.configure(exerciseModel: displayedExercises[indexPath.item])
+
+        return sizingCell.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude))
     }
 
     func collectionView(
@@ -178,8 +200,16 @@ extension ExercisesController: UICollectionViewDelegateFlowLayout {
     ) {
         print("Жопа")
     }
+}
 
-    
+// MARK: - Search Controller
+
+extension ExercisesController: UISearchResultsUpdating {
+    func updateSearchResults(for searchController: UISearchController) {
+        let text = searchController.searchBar.text?.lowercased() ?? ""
+        filteredExercises = exercises.filter { $0.title.lowercased().contains(text) }
+        collectionView.reloadData()
+    }
 }
 
 private extension ExercisesController {
@@ -200,7 +230,7 @@ private extension ExercisesController {
         }
 
         struct Layout {
-
+            static let horizontalPadding: CGFloat = 20
         }
     }
 }
