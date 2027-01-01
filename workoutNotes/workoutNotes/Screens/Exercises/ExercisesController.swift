@@ -94,13 +94,6 @@ class ExercisesController: UIViewController {
         setupNavBarTitle()
     }
 
-    private func loadExercises() {
-        let descriptor = FetchDescriptor<ExerciseModel>()
-
-        exercises = (try? modelContext.fetch(descriptor)) ?? []
-        collectionView.reloadData()
-    }
-
     // MARK: - Setups
 
     private func setupNavBarTitle() {
@@ -199,6 +192,63 @@ extension ExercisesController: UICollectionViewDelegateFlowLayout {
         didSelectItemAt indexPath: IndexPath
     ) {
         print("Жопа")
+    }
+
+    func collectionView(
+        _ collectionView: UICollectionView,
+        contextMenuConfigurationForItemAt indexPath: IndexPath,
+        point: CGPoint
+    ) -> UIContextMenuConfiguration? {
+
+        return UIContextMenuConfiguration(
+            identifier: nil,
+            previewProvider: nil
+        ) { [weak self] _ in
+            let deleteAction = UIAction(
+                title: "Удалить",
+                image: UIImage(systemName: "trash.fill"),
+                attributes: .destructive
+            ) { [weak self] _ in
+                self?.deleteExercise(indexPath: indexPath)
+            }
+
+            return UIMenu(
+                title: "",
+                children: [deleteAction]
+            )
+        }
+    }
+}
+
+// MARK - Work with SwiftData
+
+extension ExercisesController {
+    private func loadExercises() {
+        let descriptor = FetchDescriptor<ExerciseModel>()
+
+        exercises = (try? modelContext.fetch(descriptor)) ?? []
+        collectionView.reloadData()
+    }
+
+    private func deleteExercise(indexPath: IndexPath) {
+        let exercise = displayedExercises[indexPath.item]
+        modelContext.delete(exercise)
+
+        do {
+            try modelContext.save()
+
+            if isSearching {
+                filteredExercises.remove(at: indexPath.item)
+                if let index = exercises.firstIndex(where: { $0 === exercise}) {
+                    exercises.remove(at: index)
+                }
+            } else {
+                exercises.remove(at: indexPath.item)
+            }
+            collectionView.deleteItems(at: [indexPath])
+        } catch {
+            print("Delete error \(error)")
+        }
     }
 }
 
