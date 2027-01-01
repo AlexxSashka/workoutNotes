@@ -165,7 +165,7 @@ final class AddExercisesFormController: UIViewController {
             button.titleLabel?.font = Constants.Data.chipsFont
             button.layer.cornerRadius = Constants.Layout.chipsHeight / 2
             button.layer.borderColor = UIColor.systemGray4.cgColor
-            button.layer.borderWidth = 1
+            button.layer.borderWidth = 0.5
 
             button.tag = index
             button.addTarget(self, action: #selector(didTapMuscle(_:)), for: .touchUpInside)
@@ -256,19 +256,21 @@ final class AddExercisesFormController: UIViewController {
             height: Constants.Layout.descriptionHeight
         )
 
-        imageView.frame = .init(
-            x: Constants.Layout.horizontalInsets,
-            y: descriptionView.frame.maxY + Constants.Layout.imageSpacing,
-            width: width - Constants.Layout.horizontalInsets * 2,
-            height: Constants.Layout.imageHeight
-        )
-
-        addPhotoButton.frame = .init(
-            x: Constants.Layout.horizontalInsets,
-            y: imageView.frame.maxY,
-            width: width - Constants.Layout.horizontalInsets * 2,
-            height: Constants.Layout.addPhotoButtonHeight
-        )
+        if imageView.isHidden {
+            addPhotoButton.frame = .init(
+                x: Constants.Layout.horizontalInsets,
+                y: descriptionView.frame.maxY + Constants.Layout.addPhotoButtonInset,
+                width: width - Constants.Layout.horizontalInsets * 2,
+                height: Constants.Layout.addPhotoButtonHeight
+            )
+        } else {
+            imageView.frame = .init(
+                x: Constants.Layout.horizontalInsets,
+                y: descriptionView.frame.maxY + Constants.Layout.imageSpacing,
+                width: width - Constants.Layout.horizontalInsets * 2,
+                height: Constants.Layout.imageHeight
+            )
+        }
 
         layoutMuscleButtons(
             startY: addPhotoButton.frame.maxY + Constants.Layout.muscleButtonsSpacing,
@@ -380,12 +382,13 @@ private extension AddExercisesFormController {
             static let imageSpacing: CGFloat = 15
             static let imageHeight: CGFloat = 70
 
+            static let addPhotoButtonInset: CGFloat = 15
             static let addPhotoButtonSpacing: CGFloat = 10
             static let addPhotoButtonHeight: CGFloat = 40
 
             static let muscleButtonsSpacing: CGFloat = 15
 
-            static let chipsInnerHorizontalPaddings: CGFloat = 8
+            static let chipsInnerHorizontalPaddings: CGFloat = 15
             static let chipsHorizontalSpacing: CGFloat = 8
             static let chipsHeight: CGFloat = 36
         }
