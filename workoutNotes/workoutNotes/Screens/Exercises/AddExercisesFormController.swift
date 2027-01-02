@@ -101,12 +101,8 @@ final class AddExercisesFormController: UIViewController {
         setupViews()
         setupMuscleButtons()
 
-        // надо убрать в метод отдельный
-        titleField.addTarget(
-            self,
-            action: #selector(titleFieldDidChange),
-            for: .editingChanged
-        )
+        setupTextField()
+
         updateSaveButtonState()
     }
 
@@ -138,12 +134,30 @@ final class AddExercisesFormController: UIViewController {
         view.addSubview(imageView)
         view.addSubview(addPhotoButton)
 
+        let tapGesture = UITapGestureRecognizer(target: self, action: #selector(dismissKeyboard))
+        tapGesture.cancelsTouchesInView = false
+        view.addGestureRecognizer(tapGesture)
+
         addPhotoButton.addTarget(self, action: #selector(didTapAddPhotoButton), for: .touchUpInside)
+    }
+
+    private func setupTextField() {
+        titleField.addTarget(
+            self,
+            action: #selector(titleFieldDidChange),
+            for: .editingChanged
+        )
+        titleField.delegate = self
     }
 
     @objc
     private func titleFieldDidChange() {
         updateSaveButtonState()
+    }
+
+    @objc
+    private func dismissKeyboard() {
+        view.endEditing(true)
     }
 
     private func updateSaveButtonState() {
@@ -327,6 +341,18 @@ extension AddExercisesFormController: PHPickerViewControllerDelegate {
                 self?.imageView.isHidden = false
             }
         }
+    }
+}
+
+    // MARK: - TextField Delegate
+
+extension AddExercisesFormController: UITextFieldDelegate {
+    func textFieldShouldReturn(
+        _ textField: UITextField
+    ) -> Bool {
+        textField.resignFirstResponder()
+
+        return true
     }
 }
 
