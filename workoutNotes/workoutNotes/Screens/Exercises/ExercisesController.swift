@@ -204,6 +204,21 @@ extension ExercisesController: UICollectionViewDelegateFlowLayout {
             identifier: nil,
             previewProvider: nil
         ) { [weak self] _ in
+            let editAction = UIAction(
+                title: "Редактировать",
+                image: UIImage(systemName: "pencil")
+            ) { [weak self] _ in
+                guard let self else {
+                    return
+                }
+                let controller = AddExercisesFormController(modelContext: modelContext)
+                let exercise = displayedExercises[indexPath.item]
+                controller.configure(exerciseModel: exercise)
+                controller.hidesBottomBarWhenPushed = true
+
+                navigationController?.pushViewController(controller, animated: true)
+            }
+
             let deleteAction = UIAction(
                 title: "Удалить",
                 image: UIImage(systemName: "trash.fill"),
@@ -214,7 +229,7 @@ extension ExercisesController: UICollectionViewDelegateFlowLayout {
 
             return UIMenu(
                 title: "",
-                children: [deleteAction]
+                children: [editAction, deleteAction]
             )
         }
     }
