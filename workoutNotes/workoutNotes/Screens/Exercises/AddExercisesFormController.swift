@@ -83,6 +83,8 @@ final class AddExercisesFormController: UIViewController {
     private let modelContext: ModelContext
     private var selectedMuscles: Set<Muscle> = []
 
+    private var editingExercise: ExerciseModel?
+
     // MARK: - Init
 
     init(modelContext: ModelContext) {
@@ -100,13 +102,10 @@ final class AddExercisesFormController: UIViewController {
 
         setupViews()
         setupMuscleButtons()
+        updateMuscleButtonAppearance()
 
-        // надо убрать в метод отдельный
-        titleField.addTarget(
-            self,
-            action: #selector(titleFieldDidChange),
-            for: .editingChanged
-        )
+        setupTextField()
+
         updateSaveButtonState()
     }
 
@@ -116,10 +115,28 @@ final class AddExercisesFormController: UIViewController {
         setupNavigationBar()
     }
 
+    func configure(exerciseModel: ExerciseModel) {
+        editingExercise = exerciseModel
+        titleField.text = exerciseModel.title
+        descriptionView.text = exerciseModel.details
+
+        if let image = exerciseModel.image {
+            imageView.image = image
+            imageView.isHidden = false
+            addPhotoButton.isHidden = true
+        }
+        selectedMuscles = Set(exerciseModel.muscles)
+    }
+
     // Setups
 
     private func setupNavigationBar() {
-        navigationItem.title = L10n.Exercise.FormController.createExercise
+        if editingExercise == nil {
+            navigationItem.title = L10n.Exercise.FormController.createExercise
+        } else {
+            navigationItem.title = "Редактировать"
+        }
+
         navigationController?.hidesBarsOnSwipe = false
 
         navigationController?.navigationBar.titleTextAttributes = [
@@ -138,12 +155,30 @@ final class AddExercisesFormController: UIViewController {
         view.addSubview(imageView)
         view.addSubview(addPhotoButton)
 
+        let tapGesture = UITapGestureRecognizer(target: self, action: #selector(dismissKeyboard))
+        tapGesture.cancelsTouchesInView = false
+        view.addGestureRecognizer(tapGesture)
+
         addPhotoButton.addTarget(self, action: #selector(didTapAddPhotoButton), for: .touchUpInside)
+    }
+
+    private func setupTextField() {
+        titleField.addTarget(
+            self,
+            action: #selector(titleFieldDidChange),
+            for: .editingChanged
+        )
+        titleField.delegate = self
     }
 
     @objc
     private func titleFieldDidChange() {
         updateSaveButtonState()
+    }
+
+    @objc
+    private func dismissKeyboard() {
+        view.endEditing(true)
     }
 
     private func updateSaveButtonState() {
@@ -165,13 +200,24 @@ final class AddExercisesFormController: UIViewController {
             button.titleLabel?.font = Constants.Data.chipsFont
             button.layer.cornerRadius = Constants.Layout.chipsHeight / 2
             button.layer.borderColor = UIColor.systemGray4.cgColor
-            button.layer.borderWidth = 1
+            button.layer.borderWidth = 0.5
 
             button.tag = index
             button.addTarget(self, action: #selector(didTapMuscle(_:)), for: .touchUpInside)
 
             view.addSubview(button)
             muscleButtons.append(button)
+        }
+    }
+
+    private func updateMuscleButtonAppearance() {
+        for button in muscleButtons {
+            let muscle = Muscle.allCases[button.tag]
+            let isSelected = selectedMuscles.contains(muscle)
+
+            button.backgroundColor = isSelected ? .brown : .clear
+            button.layer.borderColor = (isSelected ? UIColor.brown : UIColor.systemGray4).cgColor
+            button.setTitleColor(isSelected ? .white : .label, for: .normal)
         }
     }
 
@@ -186,13 +232,20 @@ final class AddExercisesFormController: UIViewController {
 
         let details = (descriptionView.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
 
-        let exercise = ExerciseModel(
-            title: title,
-            details: details,
-            muscles: Array(selectedMuscles)
-        )
-        exercise.image = imageView.image
-        modelContext.insert(exercise)
+        if let exercise = editingExercise {
+            exercise.title = title
+            exercise.details = details
+            exercise.muscles = Array(selectedMuscles)
+            exercise.image = imageView.image
+        } else {
+            let exercise = ExerciseModel(
+                title: title,
+                details: details,
+                muscles: Array(selectedMuscles)
+            )
+            exercise.image = imageView.image
+            modelContext.insert(exercise)
+        }
 
         do {
             try modelContext.save()
@@ -200,7 +253,6 @@ final class AddExercisesFormController: UIViewController {
             print("Ошибка сохранения упражнения: \(error)")
         }
 
-        // тут надо добавить сохранение
         navigationController?.popViewController(animated: true)
     }
 
@@ -226,12 +278,7 @@ final class AddExercisesFormController: UIViewController {
             selectedMuscles.insert(muscle)
         }
 
-        let isSelected = selectedMuscles.contains(muscle)
-
-        sender.backgroundColor = isSelected ? .brown : .clear
-        sender.layer.borderColor = (isSelected ? UIColor.brown : UIColor.systemGray4).cgColor
-        sender.setTitleColor(isSelected ? .white : .label, for: .normal)
-
+        updateMuscleButtonAppearance()
         updateSaveButtonState()
     }
 
@@ -256,22 +303,27 @@ final class AddExercisesFormController: UIViewController {
             height: Constants.Layout.descriptionHeight
         )
 
-        imageView.frame = .init(
-            x: Constants.Layout.horizontalInsets,
-            y: descriptionView.frame.maxY + Constants.Layout.imageSpacing,
-            width: width - Constants.Layout.horizontalInsets * 2,
-            height: Constants.Layout.imageHeight
-        )
-
-        addPhotoButton.frame = .init(
-            x: Constants.Layout.horizontalInsets,
-            y: imageView.frame.maxY,
-            width: width - Constants.Layout.horizontalInsets * 2,
-            height: Constants.Layout.addPhotoButtonHeight
-        )
+        let contentMaxY: CGFloat
+        if imageView.isHidden {
+            addPhotoButton.frame = .init(
+                x: Constants.Layout.horizontalInsets,
+                y: descriptionView.frame.maxY + Constants.Layout.addPhotoButtonInset,
+                width: width - Constants.Layout.horizontalInsets * 2,
+                height: Constants.Layout.addPhotoButtonHeight
+            )
+            contentMaxY = addPhotoButton.frame.maxY
+        } else {
+            imageView.frame = .init(
+                x: Constants.Layout.horizontalInsets,
+                y: descriptionView.frame.maxY + Constants.Layout.imageSpacing,
+                width: width - Constants.Layout.horizontalInsets * 2,
+                height: Constants.Layout.imageHeight
+            )
+            contentMaxY = imageView.frame.maxY
+        }
 
         layoutMuscleButtons(
-            startY: addPhotoButton.frame.maxY + Constants.Layout.muscleButtonsSpacing,
+            startY: contentMaxY + Constants.Layout.muscleButtonsSpacing,
             contentWidth: width - Constants.Layout.horizontalInsets * 2
         )
     }
@@ -323,8 +375,22 @@ extension AddExercisesFormController: PHPickerViewControllerDelegate {
                 guard let image = image as? UIImage else { return }
                 self?.imageView.image = image
                 self?.imageView.isHidden = false
+                self?.addPhotoButton.isHidden = true
+                self?.view.setNeedsLayout()
             }
         }
+    }
+}
+
+    // MARK: - TextField Delegate
+
+extension AddExercisesFormController: UITextFieldDelegate {
+    func textFieldShouldReturn(
+        _ textField: UITextField
+    ) -> Bool {
+        textField.resignFirstResponder()
+
+        return true
     }
 }
 
@@ -380,12 +446,13 @@ private extension AddExercisesFormController {
             static let imageSpacing: CGFloat = 15
             static let imageHeight: CGFloat = 70
 
+            static let addPhotoButtonInset: CGFloat = 15
             static let addPhotoButtonSpacing: CGFloat = 10
             static let addPhotoButtonHeight: CGFloat = 40
 
             static let muscleButtonsSpacing: CGFloat = 15
 
-            static let chipsInnerHorizontalPaddings: CGFloat = 8
+            static let chipsInnerHorizontalPaddings: CGFloat = 15
             static let chipsHorizontalSpacing: CGFloat = 8
             static let chipsHeight: CGFloat = 36
         }
